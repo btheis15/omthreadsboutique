@@ -41,7 +41,7 @@ export function ProductExpressBuy({ product, variant, express }: { product: Prod
   const line = { productId: product.id, variantId: variant?.id, qty: 1 };
   const key = cartKey(product.id, variant?.id);
   return (
-    <div className="mb-3" data-express-buy>
+    <div className="mt-3" data-express-buy>
       <ExpressPay
         bare
         publishableKey={express.publishableKey}

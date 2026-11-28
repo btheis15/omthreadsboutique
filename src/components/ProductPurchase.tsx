@@ -93,8 +93,9 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
 
       <p className="mt-5 leading-relaxed text-ink/85">{product.shortDescription}</p>
       <div id="buy-buttons" className="mt-6">
-        {onSiteCheckout && <ProductExpressBuy product={product} variant={variant} express={express} />}
         <AddToCart product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
+        {/* Below Add to cart: the one main button first, then the quick Apple Pay / Google Pay way. */}
+        {onSiteCheckout && <ProductExpressBuy product={product} variant={variant} express={express} />}
       </div>
       <StickyBuyBar product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
     </>

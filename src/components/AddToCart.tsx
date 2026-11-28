@@ -34,12 +34,13 @@ export function AddToCart({ product, variant, onSiteCheckout }: Props) {
   const soldOut = (variant ? variant.stock : product.stock) === 0;
   const add = () => addToCart(product, variant);
 
-  const etsy = product.etsyUrl && (
+  // Etsy is the main button only while on-site checkout is off; with it on, the page has one way to buy.
+  const etsy = !onSiteCheckout && product.etsyUrl && (
     <a
       href={product.etsyUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={`btn w-full ${onSiteCheckout ? "btn-outline" : "btn-primary"}`}
+      className="btn btn-primary w-full"
     >
       Buy on Etsy <ExternalIcon size={16} />
     </a>
@@ -51,7 +52,7 @@ export function AddToCart({ product, variant, onSiteCheckout }: Props) {
         <button type="button" className="btn btn-primary w-full" disabled>
           {variant ? `${variantLabel(variant)} is sold out` : "Sold out"}
         </button>
-        {product.etsyUrl && (
+        {!onSiteCheckout && product.etsyUrl && (
           <a href={product.etsyUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline w-full">
             Check availability on Etsy <ExternalIcon size={16} />
           </a>
@@ -63,12 +64,9 @@ export function AddToCart({ product, variant, onSiteCheckout }: Props) {
   return (
     <div className="space-y-3">
       {onSiteCheckout ? (
-        <>
-          <button type="button" className="btn btn-primary w-full" onClick={add}>
-            Add to cart
-          </button>
-          {etsy}
-        </>
+        <button type="button" className="btn btn-primary w-full" onClick={add}>
+          Add to cart
+        </button>
       ) : (
         <>
           {etsy}
