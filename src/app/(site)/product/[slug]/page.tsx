@@ -74,7 +74,7 @@ export default async function ProductPage({ params }: Props) {
       <p className="text-ink/85">{t("productStoryFamily")}</p>
       {pickup && <p className="text-sm text-muted">{pickup.cents === 0 ? t("productPickupFree") : t("productPickupPaid", { price: formatPrice(pickup.cents / 100) })}</p>}
       {pieceReview && <ProductEtsyReview review={pieceReview} />}
-      {review && (
+      {review && !pieceReview && (
         <figure className="mt-3 rounded-lg bg-sand px-3 py-2 text-sm">
           {review.rating && <Stars rating={review.rating} className="text-base" />}
           <blockquote className="line-clamp-3 italic">“{review.quote}”</blockquote>
