@@ -649,6 +649,62 @@ export function CheckoutView({
     </label>
   );
 
+  // Usual ways to pay first; Venmo and Bitcoin Cash go under "Additional payment methods".
+  const MORE_PROVIDERS = ["venmo", "bch"];
+  const mainProviders = checkout ? checkout.providers.filter((p) => !MORE_PROVIDERS.includes(p)) : [];
+  const moreProviders = checkout ? checkout.providers.filter((p) => MORE_PROVIDERS.includes(p)) : [];
+  const payOption = (p: (typeof mainProviders)[number]) => (
+    <label key={p} className={`flex cursor-pointer items-start gap-3 rounded-xl border ${provider === p ? "border-ink p-4" : "border-line px-4 py-2.5"}`}>
+      <input
+        type="radio"
+        name="provider"
+        checked={provider === p}
+        onChange={() => {
+          setProvider(p);
+          setPaypalOrder(null);
+          setPaypalMessage(null);
+        }}
+        className="mt-1"
+      />
+      <span>
+        <span className="block font-medium">
+          {p === "stripe"
+            ? walletsOnPage && placeCode !== "IN"
+              ? t("payStripeCardLabel")
+              : `Card, Apple Pay or Google Pay${placeCode === "IN" ? ", or UPI" : ""}`
+            : p === "paypal"
+              ? "PayPal"
+              : p === "exodus"
+                ? "Exodus Pay or another crypto wallet"
+                : p === "bch"
+                  ? "Bitcoin Cash"
+                  : p === "venmo"
+                    ? "Venmo"
+                    : "Zelle"}
+        </span>
+        {provider === p && (
+        <span className="block text-sm text-muted">
+          {p === "stripe"
+            ? placeCode === "IN"
+              ? t("payStripeDescIndia")
+              : t("payStripeDesc")
+            : p === "paypal"
+              ? t("payPaypalDesc")
+              : p === "exodus"
+                ? t("payExodusDesc", { coins: checkout?.exodusCoins || "USDC or USDT" })
+                : p === "bch"
+                  ? wcProjectId
+                    ? t("payBchDescWallet")
+                    : t("payBchDescQr")
+                  : p === "venmo"
+                    ? t("payVenmoDesc", { hours: checkout?.venmo?.holdHours ?? 48 })
+                    : t("payZelleDesc", { hours: checkout?.zelle?.holdHours ?? 48 })}
+        </span>
+        )}
+      </span>
+    </label>
+  );
+
   return (
     <div className={`container-page max-w-3xl pt-10 pb-16 md:pt-16 ${onSite ? "max-md:pt-4 max-md:pb-36" : ""}`}>
       <h1 className={`text-4xl md:text-5xl ${onSite ? "max-md:sr-only" : ""}`}>Checkout</h1>
@@ -991,56 +1047,16 @@ export function CheckoutView({
             <section className={hideUnless(3)}>
               <h2 className="text-xl">Pay with</h2>
               <div className="mt-3 grid gap-2" role="radiogroup" aria-label="Pay with">
-                {checkout.providers.map((p) => (
-                  <label key={p} className={`flex cursor-pointer items-start gap-3 rounded-xl border ${provider === p ? "border-ink p-4" : "border-line px-4 py-2.5"}`}>
-                    <input
-                      type="radio"
-                      name="provider"
-                      checked={provider === p}
-                      onChange={() => {
-                        setProvider(p);
-                        setPaypalOrder(null);
-                        setPaypalMessage(null);
-                      }}
-                      className="mt-1"
-                    />
-                    <span>
-                      <span className="block font-medium">
-                        {p === "stripe"
-                          ? walletsOnPage && placeCode !== "IN"
-                            ? t("payStripeCardLabel")
-                            : `Card, Apple Pay or Google Pay${placeCode === "IN" ? ", or UPI" : ""}`
-                          : p === "paypal"
-                            ? "PayPal"
-                            : p === "exodus"
-                              ? "Exodus Pay or another crypto wallet"
-                              : p === "bch"
-                                ? "Bitcoin Cash"
-                                : p === "venmo"
-                                  ? "Venmo"
-                                  : "Zelle"}
-                      </span>
-                      {provider === p && (
-                      <span className="block text-sm text-muted">
-                        {p === "stripe"
-                          ? placeCode === "IN"
-                            ? t("payStripeDescIndia")
-                            : t("payStripeDesc")
-                          : p === "paypal"
-                            ? t("payPaypalDesc")
-                            : p === "exodus"
-                              ? t("payExodusDesc", { coins: checkout.exodusCoins || "USDC or USDT" })
-                              : p === "bch"
-                                ? wcProjectId
-                                  ? t("payBchDescWallet")
-                                  : t("payBchDescQr")
-                                : p === "venmo"
-                                  ? t("payVenmoDesc", { hours: checkout.venmo?.holdHours ?? 48 })
-                                  : t("payZelleDesc", { hours: checkout.zelle?.holdHours ?? 48 })}
-                      </span>
-                      )}
-                    </span>
-                  </label>
+                {mainProviders.map(payOption)}
+                {moreProviders.length > 0 && (mainProviders.length === 0 ? moreProviders.map(payOption) : (
+                  // Venmo and Bitcoin Cash sit behind a toggle so the usual ways to pay come first; it opens by itself when one of them is picked.
+                  <details className="group" open={moreProviders.includes(provider) || undefined}>
+                    <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-line px-4 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                      Additional payment methods
+                      <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+                    </summary>
+                    <div className="mt-2 grid gap-2">{moreProviders.map(payOption)}</div>
+                  </details>
                 ))}
               </div>
             </section>
