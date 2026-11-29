@@ -102,7 +102,8 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
       <div id="buy-buttons" className="mt-6">
         {/* Add to cart and, when this device has a wallet, Apple Pay / Google Pay side by side, both pills of the same height. */}
         <div className={wallet ? "grid grid-cols-2 items-start gap-3" : ""}>
-          <AddToCart product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
+          {/* Like Etsy: an outlined Add to cart beside the solid Apple Pay button. */}
+          <AddToCart product={product} variant={variant} onSiteCheckout={onSiteCheckout} besideWallet={wallet} />
           {onSiteCheckout && <ProductExpressBuy product={product} variant={variant} express={express} onAvailable={setWallet} />}
         </div>
         {afterBuy}
