@@ -121,7 +121,7 @@
     "key": "cartGiftPickFirst",
     "group": "Checkout & cart",
     "label": "Cart: reminder to pick the free gift color",
-    "default": "Pick your free gift color first"
+    "default": "Don't forget your free pouch: pick a color above"
   },
   {
     "key": "checkoutComingSoonTitle",
