@@ -27,6 +27,7 @@ const groups = (categories: { slug: string; title: string }[]) => [
     title: "About",
     links: [
       { href: "/about", label: "Our story" },
+      { href: "/how-to-wear", label: "How to wear" },
       { href: "/crafts", label: "The crafts" },
       { href: "/policies/privacy", label: "Privacy" },
       { href: "/policies/terms", label: "Terms" },
@@ -61,7 +62,7 @@ export function Footer({
       <div className="container-page relative py-14">
         <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between" data-reveal>
           <div>
-            <p className="font-deva text-lg text-zari-light">{t("footerNewsletterHindi")}</p>
+            <p className="section-label text-zari-light">{t("footerNewsletterHindi")}</p>
             <h2 className="mt-1 text-3xl md:text-4xl">{t("footerNewsletterHeading")}</h2>
             <p className="mt-2 text-ivory/70">{t("footerNewsletterBody")}</p>
           </div>

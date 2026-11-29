@@ -19,13 +19,15 @@ type Props = {
   craftsLabel: string;
   /** Shown on the photo under the buttons (beside the text on wide screens): the Hot Sale pieces. */
   aside?: React.ReactNode;
+  /** The shop rating line, shown under the buttons when there is one. */
+  rating?: React.ReactNode;
 };
 
 /** Phones with the Hot Sale pieces: both buttons on one row. */
 const btnTight = "max-sm:min-h-10 max-sm:px-4 max-sm:text-[0.85rem] max-sm:tracking-normal";
 
 /** Full-bleed hero: slow Ken Burns photo (or looping video), rising headline, turning mandala. */
-export function Hero({ title, subtitle, image, images, videoUrl, poster, greeting, shopLabel, craftsLabel, aside }: Props) {
+export function Hero({ title, subtitle, image, images, videoUrl, poster, greeting, shopLabel, craftsLabel, aside, rating }: Props) {
   const words = title.split(" ");
   // Phones: tighter spacing with the Hot Sale pieces, so they fit on the first screen.
   const tight = Boolean(aside);
@@ -66,10 +68,10 @@ export function Hero({ title, subtitle, image, images, videoUrl, poster, greetin
         className={`container-page flex flex-1 flex-col justify-end md:flex-row md:items-center md:justify-between md:gap-12 md:py-12 ${tight ? "pt-20 pb-5" : "pb-14"}`}
       >
         <div>
-          <p className="animate-rise font-deva text-xl text-zari-light md:text-2xl" style={{ "--i": 0 } as React.CSSProperties}>
+          <p className="animate-rise section-label text-zari-light" style={{ "--i": 0 } as React.CSSProperties}>
             {greeting}
           </p>
-          <h1 className={`max-w-3xl leading-[1] md:mt-3 md:text-7xl lg:text-[5.5rem] ${tight ? "mt-2 text-[2.5rem]" : "mt-3 text-[2.9rem]"}`}>
+          <h1 className={`max-w-3xl leading-[1] md:mt-3 md:text-7xl lg:text-[5.5rem] ${tight ? "mt-2 text-[2.1rem]" : "mt-3 text-[2.3rem]"}`}>
             {words.map((w, i) => (
               <Fragment key={i}>
                 <span className="animate-rise inline-block" style={{ "--i": i + 1 } as React.CSSProperties}>
@@ -86,16 +88,21 @@ export function Hero({ title, subtitle, image, images, videoUrl, poster, greetin
             {subtitle}
           </p>
           <div
-            className={`animate-rise flex gap-3 md:mt-8 ${tight ? "mt-5 flex-nowrap gap-2 md:gap-3" : "mt-8 flex-wrap"}`}
+            className={`animate-rise flex gap-3 md:mt-8 ${tight ? "mt-5 flex-nowrap gap-2 md:gap-3" : "mt-6 flex-wrap max-sm:flex-nowrap max-sm:gap-2 md:mt-8"}`}
             style={{ "--i": words.length + 2 } as React.CSSProperties}
           >
-            <Link href="/shop" className={`btn bg-ivory text-ink hover:bg-zari-light ${tight ? btnTight : ""}`}>
+            <Link href="/shop" className={`btn bg-ivory text-ink hover:bg-zari-light ${btnTight}`}>
               {shopLabel} <ArrowIcon size={18} className={tight ? "hidden sm:block" : undefined} />
             </Link>
-            <Link href="/crafts" className={`btn border border-ivory/60 text-ivory hover:bg-ivory/10 ${tight ? btnTight : ""}`}>
+            <Link href="/how-to-wear" className={`btn border border-ivory/60 text-ivory hover:bg-ivory/10 ${btnTight}`}>
               {craftsLabel}
             </Link>
           </div>
+          {rating && (
+            <div className="animate-rise [&_p]:text-ivory/85 [&_p]:text-[0.95rem] [&_button]:hover:text-ivory" style={{ "--i": words.length + 3 } as React.CSSProperties}>
+              {rating}
+            </div>
+          )}
         </div>
         {aside && (
           <div className="animate-rise mt-6 md:mt-0" style={{ "--i": words.length + 3 } as React.CSSProperties}>
