@@ -557,7 +557,7 @@ export function ChatWidget() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
             </svg>
-            Chat
+            <CyclingLabel phrases={unreadCount > 0 ? ["New message"] : ["Questions?", "Chat here", "Chat with Brian"]} />
             {unreadCount > 0 && (
               <span
                 aria-hidden="true"
@@ -763,5 +763,28 @@ export function ChatWidget() {
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * The chat button's words, changing slowly ("Questions?" → "Chat here" → "Chat with Brian"). Every phrase sits in the
+ * same grid cell, so the button keeps the width of the longest one and never jumps. Reduced motion: the first stays.
+ */
+function CyclingLabel({ phrases }: { phrases: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (phrases.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % phrases.length), 3500);
+    return () => window.clearInterval(t);
+  }, [phrases.length]);
+  const shown = i % phrases.length;
+  return (
+    <span className="grid">
+      {phrases.map((p, n) => (
+        <span key={p} aria-hidden={n !== shown} className={`col-start-1 row-start-1 whitespace-nowrap transition-opacity duration-700 ${n === shown ? "opacity-100" : "opacity-0"}`}>
+          {p}
+        </span>
+      ))}
+    </span>
   );
 }
