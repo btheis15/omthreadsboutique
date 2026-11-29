@@ -728,7 +728,7 @@ export function CheckoutView({
             </span>
             <span className="shrink-0 font-medium">
               {dollars(total)}
-              {!shippingKnown || (taxCents === null && checkout.taxAdded && provider === "stripe") ? <span className="font-normal text-muted"> + more</span> : null}
+              {!shippingKnown ? <span className="font-normal text-muted"> + shipping &amp; tax</span> : taxCents === null && checkout.taxAdded && provider === "stripe" ? <span className="font-normal text-muted"> + tax</span> : null}
             </span>
           </p>
         </div>
@@ -762,6 +762,11 @@ export function CheckoutView({
             </li>
           ))}
         </ul>
+      )}
+      {checkout && place && rate && step === 1 && (
+        <p className="mt-3 text-base text-muted md:hidden">
+          You&apos;ll see the full total before you pay.{returnsLine ? ` ${returnDays}-day returns on US orders.` : ""}
+        </p>
       )}
       {/* Phone, step 1, arrived on a one-piece link: the same reassurance the full piece view has on the last step. */}
       {checkout && place && rate && step === 1 && spotLine && spotlight && (
