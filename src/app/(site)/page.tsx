@@ -109,7 +109,7 @@ export default async function HomePage() {
             </Link>
           </div>
           {/* Up to four: one row on desktop, 2×2 on phones. More than four: a swipeable row. */}
-          <ul className={picks.length <= 4 ? "container-page grid grid-cols-2 gap-x-3 gap-y-9 md:gap-x-6 xl:grid-cols-4" : "no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6"}>
+          <ul className={picks.length <= 4 ? "container-page grid grid-cols-2 gap-x-3 gap-y-9 md:gap-x-6 lg:grid-cols-4" : "no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6"}>
             {picks.slice(0, 12).map(({ product, variant }, i) => (
               <li key={`${product.id}:${variant?.id ?? ""}`} className={picks.length <= 4 ? "" : "w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]"}>
                 <ProductCard product={product} variant={variant} morph={!variant?.image} index={i} large />
