@@ -485,6 +485,7 @@ export function ChatWidget() {
 
   function onType(v: string) {
     setText(v);
+    setError("");
     if (v.trim() && convRef.current && Date.now() - lastTypingRef.current > 3000) {
       lastTypingRef.current = Date.now();
       void api("/api/chat/typing", { visitorId: visitorRef.current, conversationId: convRef.current });
@@ -727,7 +728,7 @@ export function ChatWidget() {
                           <label htmlFor="chat-name" className="block text-base font-medium">
                             Your name <span className="font-normal text-accent-dark">(required)</span>
                           </label>
-                          <input ref={nameRef} id="chat-name" autoComplete="name" enterKeyHint="next" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={field} />
+                          <input ref={nameRef} id="chat-name" autoComplete="name" enterKeyHint="next" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} maxLength={80} className={field} />
                         </div>
                       )}
                       <div className="space-y-1.5">
@@ -741,7 +742,7 @@ export function ChatWidget() {
                           autoComplete="email"
                           enterKeyHint="next"
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => { setEmail(e.target.value); setError(""); }}
                           maxLength={120}
                           placeholder="you@example.com"
                           className={field}
@@ -755,7 +756,7 @@ export function ChatWidget() {
                       <label htmlFor="chat-email-late" className="block text-base font-medium">
                         Your email, so the reply also reaches your inbox
                       </label>
-                      <input id="chat-email-late" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} placeholder="you@example.com" />
+                      <input id="chat-email-late" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} className={field} placeholder="you@example.com" />
                       <button type="submit" disabled={sending} className="btn btn-primary w-full">
                         Send my email
                       </button>
