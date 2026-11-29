@@ -69,7 +69,8 @@ export function ExpressPay(props: Props) {
             mode: "payment",
             currency: "usd",
             amount: Math.max(50, props.openingCents),
-            appearance: { variables: { borderRadius: "8px" } },
+            // A pill on the product page, the same shape as Add to cart beside it; the checkout box keeps its softer corners.
+            appearance: { variables: { borderRadius: props.bare ? "24px" : "8px" } },
           }}
         >
           <Inner {...props} onReady={setReady} />

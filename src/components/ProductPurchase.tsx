@@ -27,6 +27,8 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
   const named = colorName ? variantNamed(product, colorName) : undefined;
   const tagged = (optionId ? product.variants?.find((v) => v.id === optionId) : undefined) ?? (named && variantAvailable(named) ? named : undefined);
   const [picked, setSelected] = useState<string[] | null>(null);
+  // True once Apple Pay / Google Pay is really showing on this device (then the two buy buttons sit side by side).
+  const [wallet, setWallet] = useState(false);
   const selected = picked ?? tagged?.values ?? defaultVariant(product)?.values ?? [];
   const variant = withOptions ? product.variants!.find((v) => v.values.every((x, i) => x === selected[i])) : undefined;
   const taggedImage = tagged?.image?.url;
@@ -98,9 +100,11 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
 
       <p className="mt-5 leading-relaxed text-ink/85">{product.shortDescription}</p>
       <div id="buy-buttons" className="mt-6">
-        <AddToCart product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
-        {/* Below Add to cart: the one main button first, then the quick Apple Pay / Google Pay way. */}
-        {onSiteCheckout && <ProductExpressBuy product={product} variant={variant} express={express} />}
+        {/* Add to cart and, when this device has a wallet, Apple Pay / Google Pay side by side, both pills of the same height. */}
+        <div className={wallet ? "grid grid-cols-2 items-start gap-3" : ""}>
+          <AddToCart product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
+          {onSiteCheckout && <ProductExpressBuy product={product} variant={variant} express={express} onAvailable={setWallet} />}
+        </div>
         {afterBuy}
       </div>
       <StickyBuyBar product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
