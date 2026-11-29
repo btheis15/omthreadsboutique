@@ -20,6 +20,7 @@ import { formatPrice, site, siteUrl } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { defaultVariant, hasOptions, priceRange, variantAvailable } from "@/lib/variants";
 import { realFirst } from "@/lib/photos";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -209,6 +210,7 @@ export default async function ProductPage({ params }: Props) {
             <ProductGrid products={related} />
           </section>
         )}
+        <RecentlyViewed slug={product.slug} skip={related.map((p) => p.slug)} heading="Recently viewed" />
       </div>
     </>
   );
