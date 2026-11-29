@@ -5,7 +5,7 @@ import { Hero } from "@/components/Hero";
 import { HotSale, hotSalePicks } from "@/components/HotSale";
 import { ArrowIcon, LeafIcon, ReturnIcon, TruckIcon } from "@/components/icons";
 import { Marquee } from "@/components/Marquee";
-import { BorderBand, JaaliPattern, Mandala, Paisley } from "@/components/ornaments";
+import { BorderBand, Divider, JaaliPattern, Mandala, Paisley } from "@/components/ornaments";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductImage } from "@/components/ProductImage";
 import { directVideoUrl, getCollections, getLists, getT, getProducts, getSettings, getTestimonials, getEtsyReviews, isSoldOut } from "@/lib/catalog";
@@ -119,9 +119,12 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* A paisley divider sets the favorites apart from the Shawls / Stoles picker. */}
+      {picks.length > 0 && categoryTiles.length > 0 && <Divider className="mt-14 md:mt-20" />}
+
       {/* Category arches */}
       {categoryTiles.length > 0 && (
-        <section className="container-page mt-16 md:mt-24">
+        <section className={`container-page ${picks.length > 0 ? "mt-10 md:mt-14" : "mt-16 md:mt-24"}`}>
           <div className="mx-auto grid max-w-[34rem] grid-cols-2 gap-6 md:gap-10">
             {categoryTiles.map((c, i) => (
               <Link key={c.slug} href={`/shop/${c.slug}`} className="group block text-center" data-reveal style={delay(i)}>
