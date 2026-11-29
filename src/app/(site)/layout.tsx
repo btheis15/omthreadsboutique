@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import { ViewTransition } from "react";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -72,6 +73,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         menu={menus.footer}
       />
       <CartDrawer freeShippingThreshold={settings.freeShippingThreshold} text={text} freeGift={giftOffer(checkout?.freeGift, products)} />
+      <ChatWidget />
       <RevealObserver />
       <PartnerRef />
       <MetaPixel pixelId={settings.metaPixelId} />
