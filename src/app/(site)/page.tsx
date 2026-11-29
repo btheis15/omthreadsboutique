@@ -9,6 +9,7 @@ import { BorderBand, JaaliPattern, Mandala, Paisley } from "@/components/ornamen
 import { ProductCard } from "@/components/ProductCard";
 import { ProductImage } from "@/components/ProductImage";
 import { directVideoUrl, getCollections, getLists, getT, getProducts, getSettings, getTestimonials, getEtsyReviews, isSoldOut } from "@/lib/catalog";
+import { variantAvailable } from "@/lib/variants";
 import { carriedCrafts } from "@/lib/lists";
 import { liveCheckout } from "@/lib/payments";
 import { site } from "@/lib/site";
@@ -31,10 +32,15 @@ export default async function HomePage() {
   ]);
   const available = products.filter((p) => !isSoldOut(p));
   const newest = [...available].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 8);
-  const featured = available.filter((p) => p.featured);
-  // The carousel under the intro: the pieces marked "Feature on the home page"; newest first until some are marked.
-  const showFeatured = featured.length > 0;
-  const carousel = showFeatured ? featured.slice(0, 12) : newest;
+  // The Featured carousel is exactly the owner's picks (admin Settings), in order: a sold-out piece, or a sold-out color, is skipped.
+  const picks = (settings.featured ?? []).flatMap((f) => {
+    const product = available.find((p) => p.id === f.productId);
+    if (!product) return [];
+    const variant = f.variantId ? product.variants?.find((v) => v.id === f.variantId) : undefined;
+    if (variant && !variantAvailable(variant)) return [];
+    return [{ product, variant }];
+  });
+  const featured = picks.map((x) => x.product);
   const heroProduct = featured[0] ?? newest[0];
   const storyProduct = featured[1] ?? newest[1];
   const categoryTiles = lists.types
@@ -90,22 +96,23 @@ export default async function HomePage() {
       </section>
 
 
-      {/* Featured carousel (new arrivals until pieces are marked featured) */}
-      {carousel.length > 0 && (
+      {/* Featured carousel: only the owner's picks (nothing shows until some are set) */}
+      {picks.length > 0 && (
         <section className="mt-10 md:mt-14">
           <div className="container-page mb-7 flex items-end justify-between">
             <div data-reveal>
-              <p className="font-deva text-lg text-accent">{showFeatured ? t("homeFeaturedEyebrow") : t("homeNewEyebrow")}</p>
-              <h2 className="text-3xl md:text-5xl">{showFeatured ? t("homeFeaturedHeading") : t("homeNewHeading")}</h2>
+              <p className="font-deva text-lg text-accent">{t("homeFeaturedEyebrow")}</p>
+              <h2 className="text-3xl md:text-5xl">{t("homeFeaturedHeading")}</h2>
             </div>
-            <Link href={showFeatured ? "/shop" : "/shop?sort=newest"} className="text-sm underline underline-offset-4" data-reveal>
+            <Link href="/shop" className="text-sm underline underline-offset-4" data-reveal>
               {t("homeNewViewAll")}
             </Link>
           </div>
-          <ul className="no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6">
-            {carousel.map((p, i) => (
-              <li key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]">
-                <ProductCard product={p} morph index={i} />
+          {/* Up to four: one row on desktop, 2×2 on phones. More than four: a swipeable row. */}
+          <ul className={picks.length <= 4 ? "container-page grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-4 md:gap-x-6" : "no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6"}>
+            {picks.slice(0, 12).map(({ product, variant }, i) => (
+              <li key={`${product.id}:${variant?.id ?? ""}`} className={picks.length <= 4 ? "" : "w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]"}>
+                <ProductCard product={product} variant={variant} morph={!variant?.image} index={i} large />
               </li>
             ))}
           </ul>
@@ -139,6 +146,34 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
+        </section>
+      )}
+
+      {categoryTiles.length > 0 && (
+        <p className="container-page mt-8 text-center text-sm text-muted" data-reveal>
+          {t("homeComingSoon")}
+        </p>
+      )}
+
+      {/* New arrivals: off unless the owner turns it on in Settings */}
+      {settings.homeNewArrivals === true && newest.length > 0 && (
+        <section className="mt-16 md:mt-24">
+          <div className="container-page mb-7 flex items-end justify-between">
+            <div data-reveal>
+              <p className="font-deva text-lg text-accent">{t("homeNewEyebrow")}</p>
+              <h2 className="text-3xl md:text-5xl">{t("homeNewHeading")}</h2>
+            </div>
+            <Link href="/shop?sort=newest" className="text-sm underline underline-offset-4" data-reveal>
+              {t("homeNewViewAll")}
+            </Link>
+          </div>
+          <ul className="no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6">
+            {newest.map((p, i) => (
+              <li key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]">
+                <ProductCard product={p} morph index={i} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

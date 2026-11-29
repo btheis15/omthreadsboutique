@@ -3,8 +3,8 @@ import { ViewTransition } from "react";
 import { getLists, isSoldOut } from "@/lib/catalog";
 import { craftByValue } from "@/lib/lists";
 import { formatPrice } from "@/lib/site";
-import type { Product } from "@/lib/types";
-import { listingCompareAt, lowStockLeft, priceRange } from "@/lib/variants";
+import type { Product, ProductVariant } from "@/lib/types";
+import { listingCompareAt, lowStockLeft, priceRange, variantAvailable, variantCompareAt, variantLabel, variantPrice } from "@/lib/variants";
 import { Price } from "./Price";
 import { ProductImage } from "./ProductImage";
 import { realFirst } from "@/lib/photos";
@@ -37,18 +37,32 @@ export async function ProductCard({
   preload,
   morph = false,
   index = 0,
+  variant,
+  large = false,
 }: {
   product: Product;
+  /** A pick of one color (home Featured): that color's photo and price, and a link that opens the page on it. */
+  variant?: ProductVariant;
   preload?: boolean;
   /** Only enable where each product appears once on the page. */
   morph?: boolean;
   index?: number;
+  /** Home "Customer Favorites": 16px text and the colors in stock listed under the price (many shoppers are 55+). */
+  large?: boolean;
 }) {
-  const [first, second] = realFirst(product.images);
+  const [productFirst, productSecond] = realFirst(product.images);
+  const first = variant?.image ?? productFirst;
+  const second = variant?.image ? undefined : productSecond;
+  // The badge and stock line describe the picked color, not the whole piece.
+  const shown: Product = variant ? { ...product, variants: [variant], stock: variant.stock ?? product.stock } : product;
+  const href = variant ? `/product/${product.slug}?${new URLSearchParams({ color: variantLabel(variant) }).toString().replace(/\+/g, "%20")}` : `/product/${product.slug}`;
   const craft = craftByValue(await getLists(), product.craft);
+  // Only the colors that can be bought today; a color that sells out drops off on its own.
+  const colorsInStock = large && !variant ? (product.variants ?? []).filter(variantAvailable).map(variantLabel) : [];
+  const text = large ? "text-base" : "text-[0.95rem]";
   const image = (
     <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-sand shadow-[0_1px_0_rgba(35,49,66,0.04)] transition-shadow duration-500 group-hover:shadow-[0_18px_40px_-18px_rgba(35,49,66,0.45)]">
-      <Badge product={product} />
+      <Badge product={shown} />
       <ProductImage
         image={first}
         preload={preload}
@@ -66,7 +80,7 @@ export async function ProductCard({
   );
   return (
     <Link
-      href={`/product/${product.slug}`}
+      href={href}
       className="group block"
       data-reveal
       style={{ "--i": index % 4 } as React.CSSProperties}
@@ -80,15 +94,22 @@ export async function ProductCard({
       )}
       <div className="mt-3 space-y-0.5 px-0.5">
         {craft && <p className="text-[0.7rem] font-semibold tracking-[0.16em] text-zari uppercase">{craft.label}</p>}
-        <h3 className="font-sans text-[0.95rem] leading-snug transition-colors group-hover:text-accent">{product.title}</h3>
-        {priceRange(product).min !== priceRange(product).max ? (
-          <p className="text-[0.95rem] font-medium">From {formatPrice(priceRange(product).min)}</p>
+        <h3 className={`font-sans ${text} leading-snug transition-colors group-hover:text-accent`}>{product.title}</h3>
+        {priceRange(shown).min !== priceRange(shown).max ? (
+          <p className={`${text} font-medium`}>From {formatPrice(priceRange(shown).min)}</p>
         ) : (
-          <Price price={priceRange(product).min} compareAt={listingCompareAt(product)} className="text-[0.95rem] font-medium" />
+          <Price price={variant ? variantPrice(product, variant) : priceRange(product).min} compareAt={variant ? variantCompareAt(product, variant) : listingCompareAt(product)} className={`${text} font-medium`} />
         )}
         {/* A sale badge takes the corner, so the real stock is said here instead. */}
-        {(listingCompareAt(product) ?? 0) > priceRange(product).min && !isSoldOut(product) && lowStockLeft(product.stock) !== null && (
-          <p className="text-[0.75rem] font-medium text-accent">Only {product.stock} left</p>
+        {(variant ? (variantCompareAt(product, variant) ?? 0) > variantPrice(product, variant) : (listingCompareAt(product) ?? 0) > priceRange(product).min) && !isSoldOut(product) && lowStockLeft(shown.stock) !== null && (
+          <p className={`${large ? "text-base" : "text-[0.75rem]"} font-medium text-accent`}>Only {shown.stock} left</p>
+        )}
+        {variant && large && <p className="text-base text-ink/80">{variantLabel(variant)}</p>}
+        {colorsInStock.length > 0 && (
+          <p className="text-base leading-snug text-ink/80">
+            <span className="sr-only">Colors in stock: </span>
+            {colorsInStock.join(" · ")}
+          </p>
         )}
       </div>
     </Link>

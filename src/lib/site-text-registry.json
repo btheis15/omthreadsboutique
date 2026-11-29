@@ -493,6 +493,12 @@
     "default": "View all"
   },
   {
+    "key": "homeComingSoon",
+    "group": "Home page",
+    "label": "Under the Shawls / Stoles tiles: coming soon line",
+    "default": "More on the way: new pieces are coming soon."
+  },
+  {
     "key": "homeCraftsEyebrow",
     "group": "Home page",
     "label": "Crafts section: Hindi eyebrow",
