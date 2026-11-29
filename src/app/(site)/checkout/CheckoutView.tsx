@@ -331,6 +331,8 @@ export function CheckoutView({
   // Free standard shipping (US, by merchandise subtotal): the shop's own US rate decides, else the site-wide amount.
   const freeOverCents = checkout?.countries.find((c) => c.code === "US")?.rates.find((r) => r.freeOverCents !== null && r.freeOverCents !== undefined)?.freeOverCents ?? Math.round(freeShippingThreshold * 100);
   const awayFreeCents = hasUs && fulfil === "ship" && placeCode === "US" && freeOverCents > 0 ? freeOverCents - subtotalCents : null;
+  // Before the address is in: the order already qualifies for the free US rate, so say so instead of "+ shipping".
+  const freeGroundAhead = awayFreeCents !== null && awayFreeCents <= 0 && indiaPartCents === 0;
 
   async function checkCoupon(code: string): Promise<Coupon | string | { error: string; gone: boolean }> {
     try {
@@ -728,7 +730,7 @@ export function CheckoutView({
             </span>
             <span className="shrink-0 font-medium">
               {dollars(total)}
-              {!shippingKnown ? <span className="font-normal text-muted"> + shipping &amp; tax</span> : taxCents === null && checkout.taxAdded && provider === "stripe" ? <span className="font-normal text-muted"> + tax</span> : null}
+              {!shippingKnown ? <span className="font-normal text-muted">{freeGroundAhead ? " · free US shipping, + tax" : " + shipping & tax"}</span> : taxCents === null && checkout.taxAdded && provider === "stripe" ? <span className="font-normal text-muted"> + tax</span> : null}
             </span>
           </p>
         </div>
