@@ -25,7 +25,6 @@ export function GiftGuard({ offer }: { offer: FreeGiftOffer | null }) {
  */
 export function FreeGift({ offer, paid, focusable = true, className = "" }: { offer: FreeGiftOffer; paid: number; focusable?: boolean; className?: string }) {
   const { gift } = useCart();
-  const [changing, setChanging] = useState(false);
   // The option whose photo is open full screen (index into offer.options), or null.
   const [zoom, setZoom] = useState<number | null>(null);
   const tab = focusable ? 0 : -1;
@@ -45,99 +44,77 @@ export function FreeGift({ offer, paid, focusable = true, className = "" }: { of
 
   const pick = (o: FreeGiftOffer["options"][number]) => {
     cart.setGift({ productId: offer.productId, variantId: o.variantId, option: o.variantId ? o.name : undefined, slug: offer.slug, title: offer.title, price: o.price, image: o.image });
-    setChanging(false);
   };
-  const showPicker = !gift || changing;
-  const chosen = gift && offer.options.find((o) => o.variantId === gift.variantId);
+  // A gift with no colors has one option without a variantId; the select needs a value for it.
+  const ONE = "__one";
+  const valueOf = (o: FreeGiftOffer["options"][number]) => o.variantId ?? ONE;
+  const chosenIndex = gift ? offer.options.findIndex((o) => o.variantId === gift.variantId) : -1;
+  const chosen = chosenIndex >= 0 ? offer.options[chosenIndex] : null;
+  const preview = chosen ?? offer.options[0];
 
+  // One compact row: the chosen color's photo (tap to see every color bigger) beside a plain color dropdown.
   return (
     <section className={`rounded-xl border-2 border-zari/60 shadow-sm bg-gradient-to-b from-zari-light/25 to-sand/60 p-4 ${className}`} aria-label={offer.label}>
-      {gift && (
-        <div className="flex items-center gap-3">
+      {gift ? (
+        <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-zari uppercase">Free gift</p>
+      ) : (
+        <p className="font-display text-xl leading-tight">
+          <span aria-hidden="true">🎉</span> You&apos;ve earned a {phrase}
+        </p>
+      )}
+      <p className="mt-0.5 line-clamp-2 text-sm font-medium">{offer.title}</p>
+      <div className="mt-3 flex items-center gap-3">
+        {preview && (
           <button
             type="button"
-            onClick={() => setZoom(Math.max(0, offer.options.findIndex((o) => o.variantId === gift.variantId)))}
+            onClick={() => setZoom(Math.max(0, chosenIndex))}
             tabIndex={tab}
-            className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-md bg-sand"
-            aria-label={`See ${gift.title}${gift.option ? `, ${gift.option}` : ""} bigger`}
+            className={`relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-md bg-sand ${chosen ? "" : "opacity-80"}`}
+            aria-label={`See the ${phrase} colors bigger`}
           >
-            <ProductImage image={chosen?.image ?? gift.image} sizes="56px" />
+            <ProductImage image={preview.image ?? gift?.image} sizes="56px" />
             <span className="absolute right-0.5 bottom-0.5 grid size-5 place-items-center rounded-full bg-ivory/90 text-ink" aria-hidden="true">
               <ExpandIcon />
             </span>
           </button>
-          <div className="min-w-0 flex-1">
-            <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-zari uppercase">Free gift</p>
-            <p className="line-clamp-2 text-[0.95rem] leading-snug">{gift.title}</p>
-            {gift.option && <p className="text-sm text-muted">{gift.option}</p>}
-            <p className="mt-0.5 flex gap-3 text-sm">
-              <button type="button" className="font-medium text-accent underline underline-offset-4" onClick={() => setChanging((c) => !c)} tabIndex={tab}>
-                {changing ? "Keep this one" : "Change"}
-              </button>
-              <button type="button" className="text-muted underline underline-offset-4" onClick={() => cart.setGift(null)} tabIndex={tab}>
-                Remove
-              </button>
-              <button
-                type="button"
-                className="text-muted underline underline-offset-4"
-                onClick={() => setZoom(Math.max(0, offer.options.findIndex((o) => o.variantId === gift.variantId)))}
-                tabIndex={tab}
-              >
-                See bigger
-              </button>
-            </p>
-          </div>
-          <p className="shrink-0 text-right">
-            <span className="block font-medium text-accent">Free</span>
-          </p>
-        </div>
-      )}
-
-      {showPicker && (
-        <div className={gift ? "mt-4 border-t border-zari/30 pt-4" : ""}>
-          {!gift && (
-            <>
-              <p className="font-display text-xl leading-tight">
-                <span aria-hidden="true">🎉</span> You&apos;ve earned a {phrase}
-              </p>
-              <p className="mt-0.5 text-sm font-medium">{offer.title}: pick your color</p>
-              <p className="text-xs text-muted">While supplies last.</p>
-            </>
-          )}
-          <div className={`${gift ? "" : "mt-3"} grid grid-cols-4 gap-2`} role="radiogroup" aria-label={`Pick your ${phrase} color`}>
-            {offer.options.map((o, i) => {
-              const on = Boolean(gift) && gift!.variantId === o.variantId;
-              return (
-                <div key={o.variantId ?? "gift"} className="relative">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => pick(o)}
-                  tabIndex={tab}
-                  className={`group block w-full rounded-lg p-1 text-center transition ${on ? "bg-zari-light/50 ring-2 ring-zari" : "ring-1 ring-line hover:ring-zari/60"}`}
-                >
-                  <span className="relative block aspect-square overflow-hidden rounded-md bg-sand">
-                    <ProductImage image={o.image} sizes="80px" />
-                  </span>
-                  <span className="mt-1 block truncate text-xs leading-tight">{o.name}</span>
-                  {o.stock !== undefined && o.stock <= 1 && <span className="block text-[0.65rem] leading-tight text-accent">Last one</span>}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setZoom(i)}
-                  tabIndex={tab}
-                  className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-ivory/90 text-ink shadow-sm"
-                  aria-label={`See ${o.name} bigger`}
-                >
-                  <ExpandIcon />
-                </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+        )}
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">Pick your {phrase} color</span>
+          <select
+            value={chosen ? valueOf(chosen) : ""}
+            onChange={(e) => {
+              const o = offer.options.find((x) => valueOf(x) === e.target.value);
+              if (o) pick(o);
+            }}
+            tabIndex={tab}
+            className={`h-12 w-full appearance-none rounded-full border bg-ivory pr-10 pl-4 text-base ${chosen ? "border-line" : "border-zari"}`}
+          >
+            {!chosen && (
+              <option value="" disabled>
+                Choose a color
+              </option>
+            )}
+            {offer.options.map((o) => (
+              <option key={valueOf(o)} value={valueOf(o)}>
+                {o.name}
+                {o.stock !== undefined && o.stock <= 1 ? " (last one)" : ""}
+              </option>
+            ))}
+          </select>
+          <svg className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </label>
+        <span className="shrink-0 font-medium text-accent">Free</span>
+      </div>
+      <p className="mt-2 flex gap-3 text-sm text-muted">
+        {!gift && <span>While supplies last.</span>}
+        {gift && (
+          <button type="button" className="underline underline-offset-4" onClick={() => cart.setGift(null)} tabIndex={tab}>
+            Remove
+          </button>
+        )}
+      </p>
       {zoom !== null && <GiftPhotos offer={offer} start={zoom} chosenId={gift?.variantId} onPick={(o) => { pick(o); setZoom(null); }} onClose={() => setZoom(null)} />}
     </section>
   );
