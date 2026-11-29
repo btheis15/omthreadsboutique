@@ -664,12 +664,6 @@
     "default": "Try removing a filter or two."
   },
   {
-    "key": "productStoryFamily",
-    "group": "Product page",
-    "label": "Product story: family line (under the price)",
-    "default": "Handpicked in India by our family — a small business in Lake Villa, IL."
-  },
-  {
     "key": "productStoryWoven",
     "group": "Product page",
     "label": "Product story: woven pieces",
