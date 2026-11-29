@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
-import { hasRealAndAi, isAiImage, isRealImage, orderImages } from "@/lib/photos";
+import { isAiImage, isRealImage, orderImages } from "@/lib/photos";
 import type { ProductImage as Img } from "@/lib/types";
 import { SELECT_VARIANT_EVENT, SHOW_IMAGE_EVENT } from "@/lib/variants";
 import { CloseIcon } from "./icons";
@@ -129,7 +129,6 @@ export function ProductGallery({
     };
   }, [zoom]);
 
-  const trust = useMemo(() => hasRealAndAi(allImages), [allImages]);
   const zoomImages = slides.filter((s): s is Extract<Slide, { kind: "image" }> => s.kind === "image");
 
   return (
@@ -214,16 +213,6 @@ export function ProductGallery({
             );
           })}
         </div>
-        {!showVideos && isAiImage(slides[active]?.kind === "image" ? (slides[active] as Extract<Slide, { kind: "image" }>).image : undefined) && (
-          <p className="mt-2 px-4 text-sm leading-snug text-muted md:px-0" data-testid="ai-caption">
-            {(slides[active] as Extract<Slide, { kind: "image" }>).image.source === "ai_edited" ? AI_EDITED_CAPTION : AI_CAPTION}
-          </p>
-        )}
-        {!showVideos && trust && (
-          <p className="mt-2 px-4 text-sm text-muted md:px-0" data-testid="photo-trust">
-            <span aria-hidden="true">📷</span> Real photos first · <span aria-hidden="true">✦</span> AI styling ideas are labeled
-          </p>
-        )}
         {slides.length > 1 && (
           <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5 md:hidden">
             {slides.map((_, i) => (
@@ -307,8 +296,6 @@ export function ProductGallery({
   );
 }
 
-const AI_CAPTION = "AI-generated styling idea, not a photo of this exact piece. Real photos come first.";
-const AI_EDITED_CAPTION = "A real photo of this piece, edited with AI (for example the background).";
 
 /** The label on every AI picture: calm, readable, in a corner so the piece stays clear. */
 function AiBadge({ image, className = "" }: { image: Img; className?: string }) {
@@ -316,6 +303,7 @@ function AiBadge({ image, className = "" }: { image: Img; className?: string }) 
     <span
       className={`pointer-events-none rounded-full bg-ink/80 px-3 py-1 text-[0.8125rem] leading-tight font-medium text-ivory shadow backdrop-blur-sm ${className}`}
       data-testid="ai-badge"
+      title={image.source === "ai_edited" ? "A real photo of this piece, edited with AI" : "AI-generated styling idea, not a photo of this exact piece"}
     >
       ✦ {image.source === "ai_edited" ? "AI-edited photo" : "AI styling idea"}
     </span>
