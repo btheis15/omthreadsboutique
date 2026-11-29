@@ -237,7 +237,8 @@ export function ShopFilters({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 border-y border-line py-3">
+      {/* Sticks just under the site header (64px phones / 80px tablets, plus its 1px border) so Filter and Sort stay in reach while scrolling a long grid. Laptops use the sidebar, so it stays put there. */}
+      <div className="sticky top-[calc(4rem+1px)] z-30 flex items-center justify-between gap-3 border-y border-line bg-ivory py-3 md:top-[calc(5rem+1px)] lg:static">
         <button
           type="button"
           onClick={() => setOpen(true)}
