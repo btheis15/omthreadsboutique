@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { site } from "@/lib/site";
 import { buildRows, normalizeMsg, type Msg } from "@/lib/chat-format";
+import { CARD_WARNING, hasCardNumber } from "@/lib/chat-guard";
 import { Bubble, ProductCard, TypingDots } from "./parts";
 
 const K = {
@@ -20,6 +22,9 @@ const SEVEN_DAYS = 7 * 24 * 3600 * 1000;
 const THIRTY_DAYS = 30 * 24 * 3600 * 1000;
 const DEFAULT_GREETING = "Hi! I'm Brian. Questions about a shawl, sizes or shipping? Ask me here.";
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHRASES_ONLINE = ["Questions?", "Chat here", "Chat with Brian"];
+const PHRASES_AWAY = ["Questions?", "Leave a message", "Brian replies by email"];
+const AWAY_GREETING = "Brian is away right now. Leave a message and he replies by email.";
 
 const read = (k: string) => {
   try {
@@ -110,6 +115,10 @@ export function ChatWidget() {
   const [convId, setConvId] = useState("");
   const [ownerOnline, setOwnerOnline] = useState(false);
   const [greeting, setGreeting] = useState(DEFAULT_GREETING);
+  // Hours and away note come from /api/chat/status (an older server sends neither). statusKnown: we have heard from the server.
+  const [statusKnown, setStatusKnown] = useState(false);
+  const [awayNote, setAwayNote] = useState("");
+  const [hours, setHours] = useState("");
   const [closed, setClosed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [seenMark, setSeenMark] = useState(0);
@@ -122,6 +131,7 @@ export function ChatWidget() {
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const cardInText = useMemo(() => hasCardNumber(text), [text]);
   const [emailDone, setEmailDone] = useState(false);
   const [ownerTyping, setOwnerTyping] = useState(false);
   const [typingTick, setTypingTick] = useState(0);
@@ -141,6 +151,7 @@ export function ChatWidget() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     openRef.current = open;
@@ -205,6 +216,17 @@ export function ChatWidget() {
     [markSeen],
   );
 
+  const applyStatus = useCallback((d: Record<string, unknown>) => {
+    if (typeof d.ownerOnline === "boolean") {
+      setOwnerOnline(d.ownerOnline);
+      setStatusKnown(true);
+    }
+    if (typeof d.awayNote === "string") setAwayNote(d.awayNote.trim().slice(0, 120));
+    else if ("ownerOnline" in d) setAwayNote("");
+    if (typeof d.hours === "string") setHours(d.hours.trim().slice(0, 200));
+    else if ("ownerOnline" in d) setHours("");
+  }, []);
+
   const poll = useCallback(async () => {
     if (!convRef.current) return;
     const q = new URLSearchParams({ visitorId: visitorRef.current, conversationId: convRef.current, after: String(lastIdRef.current), page: window.location.pathname.slice(0, 200) });
@@ -226,14 +248,14 @@ export function ChatWidget() {
     }
     const list = Array.isArray(r.data.messages) ? (r.data.messages as unknown[]).map(normalizeMsg).filter((m): m is Msg => !!m) : [];
     addMessages(list);
-    if (typeof r.data.ownerOnline === "boolean") setOwnerOnline(r.data.ownerOnline);
+    applyStatus(r.data);
     setClosed(Boolean(r.data.closed));
     const seen = Number(r.data.seenUpTo);
     if (Number.isFinite(seen) && seen > 0) setSeenUpTo((cur) => Math.max(cur, seen));
     const typing = r.data.ownerTyping === true && !list.some((m) => m.from === "owner");
     setOwnerTyping(typing);
     if (typing) setTypingTick((n) => n + 1);
-  }, [addMessages]);
+  }, [addMessages, applyStatus]);
 
   // If polling stops (tab hidden, offline), the typing dots don't hang around forever.
   useEffect(() => {
@@ -246,9 +268,30 @@ export function ChatWidget() {
     const r = await api("/api/chat/status");
     if (r.unavailable) return setUnavailable(true);
     setUnavailable(false);
-    if (typeof r.data.ownerOnline === "boolean") setOwnerOnline(r.data.ownerOnline);
+    applyStatus(r.data);
     if (typeof r.data.greeting === "string" && r.data.greeting) setGreeting(r.data.greeting.slice(0, 300));
-  }, []);
+  }, [applyStatus]);
+
+  // The button follows Brian's hours: ask once on load and then once a minute while the tab is visible.
+  useEffect(() => {
+    if (!ready) return;
+    let stopped = false;
+    const check = async () => {
+      if (document.hidden) return;
+      const r = await api("/api/chat/status");
+      if (stopped) return;
+      if (r.unavailable) return setUnavailable(true);
+      setUnavailable(false);
+      applyStatus(r.data);
+      if (typeof r.data.greeting === "string" && r.data.greeting) setGreeting(r.data.greeting.slice(0, 300));
+    };
+    void check();
+    const t = window.setInterval(check, 60_000);
+    return () => {
+      stopped = true;
+      window.clearInterval(t);
+    };
+  }, [ready, applyStatus]);
 
   // Polling: 3 s while open, 20 s while closed with a conversation, never without one, never while the tab is hidden.
   useEffect(() => {
@@ -387,12 +430,12 @@ export function ChatWidget() {
       const r = await api("/api/chat/status");
       if (r.unavailable) return;
       if (typeof r.data.greeting === "string" && r.data.greeting) setGreeting(r.data.greeting.slice(0, 300));
-      if (typeof r.data.ownerOnline === "boolean") setOwnerOnline(r.data.ownerOnline);
+      applyStatus(r.data);
       write(K.invite, String(Date.now()));
       setInvitePath(pathname);
     }, 30_000);
     return () => clearTimeout(t);
-  }, [ready, onProduct, pathname, open]);
+  }, [ready, onProduct, pathname, open, applyStatus]);
 
   const dismissInvite = () => {
     write(K.invite, String(Date.now()));
@@ -402,7 +445,7 @@ export function ChatWidget() {
   const hasSystem = msgs.some((m) => m.from === "system");
   const showEmailPrompt = hasSystem && !hasEmail && !emailDone;
   // First message: ask for a name (required) and an email (optional while Brian is here, required when leaving a message).
-  const needEmail = !ownerOnline && !convId && !closed && !hasEmail;
+  const needEmail = !ownerOnline && (!convId || closed) && !hasEmail;
   const showIntro = askName || needEmail;
 
   const rows = useMemo(() => buildRows(msgs), [msgs]);
@@ -457,6 +500,7 @@ export function ChatWidget() {
     if (askName && !cleanName) return setError("Please tell us your name.");
     if ((needEmail && !EMAIL_OK.test(cleanEmail)) || (cleanEmail && !EMAIL_OK.test(cleanEmail))) return setError("Please check your email address.");
     if (!body) return setError("Please type your message.");
+    if (hasCardNumber(body)) return setError(CARD_WARNING);
     setError("");
     setSending(true);
     const startNew = closed || !convRef.current;
@@ -467,6 +511,7 @@ export function ChatWidget() {
       ...(cleanName && { name: cleanName }),
       ...(cleanEmail && (startNew || needEmail) && { email: cleanEmail }),
       page: pathname,
+      ...(honeypotRef.current?.value && { website: honeypotRef.current.value }),
     });
     setSending(false);
     if (r.unavailable) return setUnavailable(true);
@@ -522,7 +567,9 @@ export function ChatWidget() {
   // iPhone's bottom edge change it), and out of the way while the page's own Add to cart button is on screen.
   const lift = stickyBuyHeight ? stickyBuyHeight + 12 : 16;
   const tuckAway = buyInView;
-  const header = ownerOnline ? "Brian · usually replies in minutes" : "Leave a message. Brian replies by email";
+  const away = !ownerOnline || unavailable;
+  const header = ownerOnline ? "Brian · usually replies in minutes" : awayNote ? `Away now · ${awayNote}` : "Away now";
+  const phrases = unreadCount > 0 ? ["New message"] : !statusKnown && !unavailable ? ["Questions?"] : away ? PHRASES_AWAY : PHRASES_ONLINE;
   const nameLocked = askName && !name.trim();
 
   return (
@@ -535,7 +582,7 @@ export function ChatWidget() {
           {invite && (
             <div role="status" className="relative max-w-[17rem] rounded-2xl rounded-br-sm border border-line bg-ivory p-4 pr-11 text-base leading-snug text-ink shadow-lg">
               <button type="button" onClick={openPanel} className="text-left">
-                {greeting}
+                {ownerOnline || !statusKnown ? greeting : AWAY_GREETING}
               </button>
               <button
                 type="button"
@@ -551,13 +598,13 @@ export function ChatWidget() {
             ref={btnRef}
             type="button"
             onClick={openPanel}
-            aria-label={unreadCount ? `Chat with Brian, ${unreadCount} new ${unreadCount === 1 ? "message" : "messages"}` : "Chat with Brian"}
+            aria-label={unreadCount ? `Chat with Brian, ${unreadCount} new ${unreadCount === 1 ? "message" : "messages"}` : away && statusKnown ? "Leave a message for Brian" : "Chat with Brian"}
             className="relative flex h-14 items-center gap-2 rounded-full bg-ink px-5 text-base font-medium text-ivory shadow-lg ring-1 ring-ivory/40 transition-colors hover:bg-accent md:h-16"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
             </svg>
-            <CyclingLabel phrases={unreadCount > 0 ? ["New message"] : ["Questions?", "Chat here", "Chat with Brian"]} />
+            <CyclingLabel phrases={phrases} />
             {unreadCount > 0 && (
               <span
                 aria-hidden="true"
@@ -589,6 +636,7 @@ export function ChatWidget() {
                   <span aria-hidden="true" className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${ownerOnline && !unavailable ? "bg-green-400" : "bg-ivory/40"}`} />
                   <span className="leading-snug">{unavailable ? "Chat is resting" : header}</span>
                 </p>
+                {!unavailable && !ownerOnline && statusKnown && <p className="pt-0.5 text-base leading-snug text-ivory/85">Leave a message and Brian replies by email</p>}
               </div>
             </div>
             <button type="button" onClick={closePanel} aria-label="Close chat" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-3xl hover:bg-ivory/15">
@@ -621,8 +669,13 @@ export function ChatWidget() {
                   {msgs.length === 0 && (
                     <div className="space-y-2 pb-2">
                       <p className="max-w-[85%] rounded-[1.25rem] rounded-bl-md bg-sand px-4 py-2.5 text-[1.0625rem] leading-snug">
-                        {ownerOnline ? greeting : "Brian isn't here right now. Leave your question below and he will reply to your email as soon as he can."}
+                        {ownerOnline ? greeting : "Write your question below. Brian will answer by email as soon as he is back."}
                       </p>
+                      {!ownerOnline && hours && (
+                        <p className="px-1 text-sm leading-snug text-muted">
+                          <span className="font-medium">Brian&rsquo;s hours:</span> {hours}
+                        </p>
+                      )}
                       {askName && <p className="max-w-[85%] rounded-[1.25rem] rounded-bl-md bg-sand px-4 py-2.5 text-[1.0625rem] leading-snug">First, what&rsquo;s your name?</p>}
                     </div>
                   )}
@@ -679,7 +732,7 @@ export function ChatWidget() {
                       )}
                       <div className="space-y-1.5">
                         <label htmlFor="chat-email" className="block text-base font-medium">
-                          {ownerOnline ? "Email (optional) — so Brian can reply if you leave" : "Your email — so Brian can reply to you"}
+                          {ownerOnline ? "Email (optional) — so Brian can reply if you leave" : <>Your email <span className="font-normal text-accent-dark">(required)</span> — so Brian can reply to you</>}
                         </label>
                         <input
                           id="chat-email"
@@ -694,6 +747,7 @@ export function ChatWidget() {
                           className={field}
                         />
                       </div>
+                      <PrivacyLine />
                     </div>
                   )}
                   {showEmailPrompt && (
@@ -705,6 +759,7 @@ export function ChatWidget() {
                       <button type="submit" disabled={sending} className="btn btn-primary w-full">
                         Send my email
                       </button>
+                      <PrivacyLine />
                     </form>
                   )}
                   {emailDone && <p className="pt-2 text-base text-muted">Thank you. We&rsquo;ll also email you the reply.</p>}
@@ -726,12 +781,24 @@ export function ChatWidget() {
               </div>
 
               <form onSubmit={send} className="shrink-0 border-t border-line bg-ivory px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                {error && (
+                {cardInText ? (
+                  <p role="alert" className="pb-2 text-base font-medium text-accent">
+                    {CARD_WARNING}
+                  </p>
+                ) : null}
+                {error && !(cardInText && error === CARD_WARNING) && (
                   <p role="alert" className="pb-2 text-base font-medium text-accent">
                     {error}
                   </p>
                 )}
                 <div className="flex items-end gap-2">
+                  {/* Honeypot for bots: off-screen, skipped by keyboards and screen readers, never filled by a person. */}
+                  <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                    <label>
+                      Website
+                      <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                    </label>
+                  </div>
                   <label className="sr-only" htmlFor="chat-text">
                     Your message
                   </label>
@@ -753,7 +820,7 @@ export function ChatWidget() {
                     placeholder={nameLocked ? "Enter your name first" : "Type your message"}
                     className={`${field} min-h-12 resize-none disabled:bg-sand disabled:placeholder:text-ink/60`}
                   />
-                  <button type="submit" disabled={sending || nameLocked} className="btn btn-primary h-12 shrink-0 px-5">
+                  <button type="submit" disabled={sending || nameLocked || cardInText} className="btn btn-primary h-12 shrink-0 px-5">
                     {sending ? "Sending…" : "Send"}
                   </button>
                 </div>
@@ -763,6 +830,18 @@ export function ChatWidget() {
         </div>
       )}
     </>
+  );
+}
+
+/** Said once under the name/email step: what happens to the chat. */
+function PrivacyLine() {
+  return (
+    <p className="text-sm leading-snug text-muted">
+      We save this chat so Brian can reply.{" "}
+      <Link href="/policies/privacy" className="underline underline-offset-2 hover:text-ink">
+        Privacy Policy
+      </Link>
+    </p>
   );
 }
 
