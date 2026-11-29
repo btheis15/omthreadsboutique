@@ -60,6 +60,9 @@ export function Header({
 
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
+    // The chat button steps aside while search is open, so it never covers the suggestions.
+    document.documentElement.classList.toggle("search-open", searchOpen);
+    return () => document.documentElement.classList.remove("search-open");
   }, [searchOpen]);
 
   return (

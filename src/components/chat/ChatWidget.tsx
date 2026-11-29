@@ -591,6 +591,7 @@ export function ChatWidget() {
       {!open && (
         <div
           style={{ ["--chat-lift" as string]: `${lift}px` }}
+          data-chat-launcher
           className={`fixed right-4 z-40 flex flex-col items-end gap-2 transition-[bottom,opacity] duration-300 max-md:bottom-[var(--chat-lift)] md:right-6 md:bottom-6 ${tuckAway ? "max-md:pointer-events-none max-md:opacity-0" : ""}`}
         >
           {invite && (
