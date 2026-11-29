@@ -698,9 +698,13 @@ export function CheckoutView({
     </label>
   );
 
+  // Desktop (lg+): the form on the left, the order summary (the Totals section, moved by CSS, not copied) sticky on the right.
+  // The summary spans many grid rows so everything else auto-places in the left column; empty rows have no height.
+  const twoCol = Boolean(checkout && place && rate);
+
   return (
-    <div className={`container-page max-w-3xl pt-10 pb-16 md:pt-16 ${onSite ? "max-md:pt-4 max-md:pb-36" : ""}`}>
-      <h1 className={`text-4xl md:text-5xl ${onSite ? "max-md:sr-only" : ""}`}>Checkout</h1>
+    <div className={`container-page max-w-3xl pt-10 pb-16 md:pt-16 ${onSite ? "max-md:pt-4 max-md:pb-36" : ""} ${twoCol ? "lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1.5fr)_minmax(360px,1fr)] lg:gap-x-12" : ""}`}>
+      <h1 className={`text-4xl md:text-5xl ${onSite ? "max-md:sr-only" : ""} ${twoCol ? "lg:col-span-2" : ""}`}>Checkout</h1>
 
       {/* Phone: where you are in the three steps, and a slim running total that stays under the header. */}
       {checkout && place && rate && (
@@ -826,7 +830,7 @@ export function CheckoutView({
         </div>
       )}
 
-      <ul className={`mt-8 divide-y divide-line border-y border-line ${spotLine ? "hidden" : hideUnless(3)}`}>
+      <ul className={`mt-8 divide-y divide-line border-y border-line ${spotLine ? "hidden" : hideUnless(3)} ${twoCol ? "lg:hidden" : ""}`}>
         {items.map((item, index) => (
           <li key={item.key} className="flex gap-4 py-5">
             <button
@@ -879,7 +883,7 @@ export function CheckoutView({
       )}
 
       {checkout && place && rate && (
-        <div className={`mt-8 space-y-8 ${stepped ? "max-md:mt-4 max-md:space-y-4" : ""}`}>
+        <div className={`mt-8 space-y-8 ${stepped ? "max-md:mt-4 max-md:space-y-4" : ""} lg:contents lg:[&>:first-child]:mt-8`}>
           {(pickup || delivery) && usCovers && (
             <section className={hideUnless(1)}>
               <h2 className="text-xl">How would you like to get it?</h2>
@@ -1184,8 +1188,32 @@ export function CheckoutView({
             </fieldset>
           )}
 
-          <section className={hideUnless(3)}>
-            <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-4 text-[0.95rem]">
+          <section className={`${hideUnless(3)} lg:sticky lg:top-24 lg:col-start-2 lg:row-span-[40] lg:row-start-2 lg:mt-0! lg:self-start lg:rounded-xl lg:border lg:border-line lg:bg-sand/40 lg:p-6`}>
+            {/* Desktop only: the pieces, in the summary beside the form (the full list above is hidden at lg). */}
+            <h2 className="hidden text-xl lg:block">Order summary</h2>
+            <ul className="mb-4 hidden divide-y divide-line lg:block" aria-label="Your pieces">
+              {items.map((item, index) => (
+                <li key={item.key} className="flex gap-3 py-3">
+                  <button
+                    type="button"
+                    onClick={() => setViewing({ line: index, photo: 0 })}
+                    className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-md bg-sand"
+                    aria-label={`See photos of ${item.title}`}
+                  >
+                    <ProductImage image={item.image} sizes="64px" />
+                  </button>
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="font-medium">{item.title}</p>
+                    {item.option && <p className="text-muted">{item.option}</p>}
+                    {indiaNote(index, item.qty) && <p className="text-muted">{indiaNote(index, item.qty)}</p>}
+                    <p className="text-muted">
+                      Qty {item.qty} · <Price price={item.price * item.qty} compareAt={regularOf(item) !== undefined ? regularOf(item)! * item.qty : undefined} className="gap-1.5" />
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-4 text-[0.95rem] lg:pt-3">
               <dt className="text-muted">Items</dt>
               <dd className="text-right">{dollars(subtotalCents)}</dd>
               {gift && (
