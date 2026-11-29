@@ -32,7 +32,7 @@ export function SaleBanner({ title, text, endsOn }: { title: string; text?: stri
           {text && <span className="min-w-0 truncate text-[11px] text-ivory/90 sm:overflow-visible sm:text-sm">{text}</span>}
           {ends && <span className="shrink-0 text-[11px] font-medium whitespace-nowrap text-zari-light sm:text-sm">· ends {ends}</span>}
         </span>
-        <span className="hidden shrink-0 rounded-full bg-rani px-4 py-1 text-xs font-medium tracking-wide whitespace-nowrap text-ivory transition group-hover:bg-accent-dark sm:inline">
+        <span className="hidden shrink-0 rounded-full bg-rani px-4 py-1 text-xs font-medium tracking-wide md:text-sm whitespace-nowrap text-ivory transition group-hover:bg-accent-dark sm:inline">
           Shop the sale →
         </span>
       </span>

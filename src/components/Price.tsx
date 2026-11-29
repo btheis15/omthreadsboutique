@@ -11,7 +11,7 @@ export function Price({ price, compareAt, className = "" }: { price: number; com
         {formatPrice(price)}
       </span>
       {onSale && (
-        <s className="text-[0.85em] text-muted">
+        <s className="text-[0.85em] text-muted md:text-[0.95em]">
           <span className="sr-only">Regular price </span>
           {formatPrice(compareAt)}
         </s>

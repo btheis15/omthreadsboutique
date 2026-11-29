@@ -93,7 +93,7 @@ export async function ProductCard({
         image
       )}
       <div className="mt-3 space-y-0.5 px-0.5">
-        {craft && <p className="text-[0.7rem] font-semibold tracking-[0.16em] text-zari uppercase">{craft.label}</p>}
+        {craft && <p className="text-[0.7rem] font-semibold tracking-[0.16em] md:text-[0.8rem] text-zari uppercase">{craft.label}</p>}
         <h3 className={`font-sans ${text} leading-snug transition-colors group-hover:text-accent`}>{product.title}</h3>
         {priceRange(shown).min !== priceRange(shown).max ? (
           <p className={`${text} font-medium`}>From {formatPrice(priceRange(shown).min)}</p>
