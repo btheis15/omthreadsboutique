@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { getLists, isSoldOut } from "@/lib/catalog";
-import { craftByValue } from "@/lib/lists";
+import { isSoldOut } from "@/lib/catalog";
+import { kindLabel } from "@/lib/kind-label";
 import { formatPrice } from "@/lib/site";
 import type { Product, ProductVariant } from "@/lib/types";
 import { listingCompareAt, lowStockLeft, priceRange, variantAvailable, variantCompareAt, variantLabel, variantPrice } from "@/lib/variants";
@@ -56,7 +56,7 @@ export async function ProductCard({
   // The badge and stock line describe the picked color, not the whole piece.
   const shown: Product = variant ? { ...product, variants: [variant], stock: variant.stock ?? product.stock } : product;
   const href = variant ? `/product/${product.slug}?${new URLSearchParams({ color: variantLabel(variant) }).toString().replace(/\+/g, "%20")}` : `/product/${product.slug}`;
-  const craft = craftByValue(await getLists(), product.craft);
+  const kind = kindLabel(product.type);
   // Only the colors that can be bought today; a color that sells out drops off on its own.
   const colorsInStock = large && !variant ? (product.variants ?? []).filter(variantAvailable).map(variantLabel) : [];
   const text = large ? "text-base" : "text-[0.95rem]";
@@ -93,7 +93,7 @@ export async function ProductCard({
         image
       )}
       <div className="mt-3 space-y-0.5 px-0.5">
-        {craft && <p className="text-[0.7rem] font-semibold tracking-[0.16em] md:text-[0.8rem] text-zari uppercase">{craft.label}</p>}
+        {kind && <p className="text-[0.8rem] font-medium text-zari">{kind}</p>}
         <h3 className={`font-sans ${text} leading-snug transition-colors group-hover:text-accent`}>{product.title}</h3>
         {priceRange(shown).min !== priceRange(shown).max ? (
           <p className={`${text} font-medium`}>From {formatPrice(priceRange(shown).min)}</p>

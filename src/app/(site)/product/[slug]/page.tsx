@@ -7,6 +7,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { PaymentMarks } from "@/components/PaymentMarks";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { TrackViewContent } from "@/components/TrackViewContent";
+import { SizeFigure } from "@/components/SizeFigure";
 import { ArtisanCard } from "@/components/ArtisanCard";
 import { Stars } from "@/components/Stars";
 import { EtsyRatingLine } from "@/components/EtsyRatingLine";
@@ -146,7 +147,7 @@ export default async function ProductPage({ params }: Props) {
               <h1 className="text-[1.5rem] leading-tight md:text-5xl">{product.title}</h1>
               <EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
-              <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} afterPrice={story} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
+              <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} afterPrice={story} sizeBlock={<SizeFigure dimensions={product.dimensions || descriptionText(product)} type={product.type} />} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />
@@ -254,4 +255,12 @@ function Accordion({
       <div className="pb-5 text-ink/85">{children}</div>
     </details>
   );
+}
+
+/** Some listings only state the size inside the description ("Size: 40 x 80 in"); pull that line out as plain text. */
+function descriptionText(product: Product): string | undefined {
+  const text = (product.description ?? [])
+    .map((b) => (typeof b === "string" ? b : ((b as { children?: { text?: string }[] }).children ?? []).map((c) => c.text ?? "").join("")))
+    .join("\n");
+  return /\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?\s*(?:in|inch|inches|")/i.exec(text)?.[0];
 }
