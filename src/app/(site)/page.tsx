@@ -111,7 +111,7 @@ export default async function HomePage() {
           <ul className="no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6">
             {picks.slice(0, 12).map(({ product, variant }, i) => (
               <li key={`${product.id}:${variant?.id ?? ""}`} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]">
-                <ProductCard product={product} variant={variant} index={i} />
+                <ProductCard product={product} variant={variant} morph={!variant?.image} index={i} />
               </li>
             ))}
           </ul>
