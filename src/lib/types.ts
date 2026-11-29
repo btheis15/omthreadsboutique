@@ -160,6 +160,10 @@ export type SiteSettings = {
   hotSale?: string[];
   /** What the site calls them (admin: Site settings → Hot Sale → Heading); empty = "Hot sale". */
   hotSaleHeading?: string;
+  /** The home page's Featured carousel, in order: each a product and, optionally, one of its options (feed `settings.featured`). Missing = no carousel. */
+  featured?: { productId: string; variantId: string | null }[];
+  /** Show the New arrivals carousel on the home page (feed `settings.homeNewArrivals`); off unless true. */
+  homeNewArrivals?: boolean;
   /** The PUBLIC Meta (Facebook / Instagram) pixel id, digits only; absent when the owner hasn't set one (feed `settings.metaPixelId`). */
   metaPixelId?: string;
   /** Site-wide sale banner (e.g. Black Friday), shown above the top strips. Present in the feed only while it should show (feed `settings.saleBanner`). `endsOn` is YYYY-MM-DD. */

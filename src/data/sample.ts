@@ -47,6 +47,12 @@ const seeds: Seed[] = [
     isNew: true,
     collections: ["gifts", "for-him", "under-60"],
     daysAgo: 1,
+    options: ["Color"],
+    variants: [
+      { id: "sv-saffron", values: ["Saffron"], stock: 4, image: { alt: "Saffron shawl", swatch: { base: "#d9861c", accent: "#8e2a18", pattern: "block" } } },
+      { id: "sv-red", values: ["Red"], price: 42, stock: 3, image: { alt: "Red shawl", swatch: { base: "#a5282c", accent: "#e3bf80", pattern: "stripe" } } },
+      { id: "sv-sold", values: ["Mustard"], stock: 0, image: { alt: "Mustard shawl", swatch: { base: "#c9a227", accent: "#5b4a3a", pattern: "plain" } } },
+    ],
   },
   {
     slug: "punjabi-oswal-lohi-wool-shawl",
@@ -69,6 +75,11 @@ const seeds: Seed[] = [
     collections: ["winter-warmth", "for-him", "gifts"],
     etsyUrl: "https://www.etsy.com/listing/1832655059/punjabi-wool-shawl-indian-lohi-warm",
     daysAgo: 2,
+    options: ["Color"],
+    variants: [
+      { id: "sv-beige", values: ["Beige"], stock: 5, image: { alt: "Beige lohi", swatch: { base: "#b9a58a", accent: "#5b4a3a", pattern: "stripe" } } },
+      { id: "sv-grey", values: ["Grey"], stock: 2, image: { alt: "Grey lohi", swatch: { base: "#8a8d91", accent: "#2f3438", pattern: "jaali" } } },
+    ],
   },
   {
     slug: "maroon-zari-wedding-shawl",
@@ -331,6 +342,15 @@ export const sampleProducts: Product[] = seeds.map(({ palette, patterns, daysAgo
   etsyUrl: s.etsyUrl ?? "https://omthreadsboutique.etsy.com",
   publishedAt: new Date(now - daysAgo * 86_400_000).toISOString(),
 }));
+
+/** Local preview of the owner's Featured picks (admin Settings); a pick with a variantId opens on that color. */
+export const sampleFeatured: { productId: string; variantId: string | null }[] = [
+  { productId: "sample-1", variantId: "sv-red" },
+  { productId: "sample-2", variantId: "sv-grey" },
+  { productId: "sample-3", variantId: null },
+  { productId: "sample-1", variantId: "sv-sold" },
+  { productId: "sample-4", variantId: null },
+];
 
 export const sampleCollections: Collection[] = [
   {

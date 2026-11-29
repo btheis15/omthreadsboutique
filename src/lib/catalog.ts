@@ -7,7 +7,7 @@
  */
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { PortableTextBlock } from "next-sanity";
-import { sampleCollections, samplePages, samplePlaceholderReviews, sampleProducts } from "@/data/sample";
+import { sampleCollections, sampleFeatured, samplePages, samplePlaceholderReviews, sampleProducts } from "@/data/sample";
 import { client } from "@/sanity/client";
 import { carePresets } from "@/sanity/options";
 import { american } from "./american";
@@ -429,17 +429,29 @@ function devCheckout(): CheckoutInfo | null {
   };
 }
 
+/** The feed's Featured picks, kept only when well formed (an older feed has none). */
+function cleanFeatured(v: unknown): SiteSettings["featured"] {
+  if (!Array.isArray(v)) return undefined;
+  return v.flatMap((x) => {
+    const o = x as { productId?: unknown; variantId?: unknown } | null;
+    if (!o || typeof o.productId !== "string" || !o.productId) return [];
+    return [{ productId: o.productId, variantId: typeof o.variantId === "string" && o.variantId ? o.variantId : null }];
+  });
+}
+
 export async function getSettings(): Promise<SiteSettings> {
   if (catalogSource === "shop") {
-    const { heroImages, saleBanner, ...rest } = (await shopCatalog()).settings;
+    const { heroImages, saleBanner, featured, homeNewArrivals, ...rest } = (await shopCatalog()).settings;
     return {
       ...defaultSettings,
       ...rest,
+      featured: cleanFeatured(featured),
+      homeNewArrivals: homeNewArrivals === true,
       heroImages: cleanHeroImages(heroImages),
       saleBanner: cleanSaleBanner(saleBanner) ?? devSaleBanner(),
     };
   }
-  if (!client) return { ...defaultSettings, saleBanner: devSaleBanner() };
+  if (!client) return { ...defaultSettings, featured: sampleFeatured, saleBanner: devSaleBanner() };
   const row = await query<
     (Partial<Omit<SiteSettings, "heroImage">> & { heroImage?: SanityImage }) | null
   >(

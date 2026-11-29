@@ -5,6 +5,7 @@ import { giftPhrase, type FreeGiftOffer } from "@/lib/free-gift";
 import type { Product, ProductVariant } from "@/lib/types";
 import type { ProductExpress } from "@/lib/payments";
 import { INDIA_PRODUCT_NOTE, SELECT_VARIANT_EVENT, SHOW_IMAGE_EVENT, defaultVariant, hasOptions, lowStockLeft, variantAvailable, variantCompareAt, shipsFromIndia, variantLabel, variantPrice } from "@/lib/variants";
+import { variantNamed } from "@/lib/ad-landing";
 import { AddToCart, StickyBuyBar } from "./AddToCart";
 import { Price } from "./Price";
 import { ProductExpressBuy } from "./ProductExpressBuy";
@@ -21,7 +22,10 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
   // Opened from a printed tag (/p/<code> → ?option=<id>): that option is chosen, e.g. the colour on the tag.
   // Read after the page loads (the page itself is the same for everyone), until the shopper picks another.
   const optionId = useSyncExternalStore(noSubscribe, () => new URLSearchParams(window.location.search).get("option"), () => null);
-  const tagged = optionId ? product.variants?.find((v) => v.id === optionId) : undefined;
+  // Opened from the home Featured carousel (?color=Light%20Pink): that color, when it exists and can be bought.
+  const colorName = useSyncExternalStore(noSubscribe, () => new URLSearchParams(window.location.search).get("color"), () => null);
+  const named = colorName ? variantNamed(product, colorName) : undefined;
+  const tagged = (optionId ? product.variants?.find((v) => v.id === optionId) : undefined) ?? (named && variantAvailable(named) ? named : undefined);
   const [picked, setSelected] = useState<string[] | null>(null);
   const selected = picked ?? tagged?.values ?? defaultVariant(product)?.values ?? [];
   const variant = withOptions ? product.variants!.find((v) => v.values.every((x, i) => x === selected[i])) : undefined;
