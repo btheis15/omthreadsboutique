@@ -90,24 +90,24 @@ export default async function HomePage() {
       {/* Category arches */}
       {categoryTiles.length > 0 && (
         <section className="container-page mt-16 md:mt-24">
-          <div className="grid gap-12 sm:grid-cols-2 md:gap-10">
+          <div className="mx-auto grid max-w-[34rem] grid-cols-2 gap-6 md:gap-10">
             {categoryTiles.map((c, i) => (
               <Link key={c.slug} href={`/shop/${c.slug}`} className="group block text-center" data-reveal style={delay(i)}>
-                <div className="relative mx-auto max-w-md">
+                <div className="relative mx-auto">
                   {/* gold outline arch behind the photo */}
                   <div className="arch absolute -inset-2 bg-zari/60" aria-hidden="true" />
                   <div className="arch absolute -inset-[7px] bg-ivory" aria-hidden="true" />
                   <div className="arch relative aspect-[4/5] overflow-hidden bg-sand" data-reveal="curtain">
                     <ProductImage
                       image={leadImage(c.product!.images)}
-                      sizes="(min-width: 640px) 45vw, 90vw"
+                      sizes="(min-width: 640px) 272px, 45vw"
                       className="transition duration-[1400ms] ease-soft group-hover:scale-[1.06]"
                     />
                   </div>
                 </div>
-                <h2 className="mt-6 text-4xl md:text-5xl">{c.title}</h2>
-                {c.blurb && <p className="mx-auto mt-2 max-w-sm text-muted">{c.blurb}</p>}
-                <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-accent">
+                <h2 className="mt-4 text-2xl md:mt-5 md:text-3xl">{c.title}</h2>
+                {c.blurb && <p className="mx-auto mt-2 hidden max-w-sm text-muted sm:block">{c.blurb}</p>}
+                <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent md:mt-3 md:gap-2 md:text-sm">
                   {t("homeShopType", { type: c.title.toLowerCase() })}
                   <ArrowIcon size={16} className="transition-transform group-hover:translate-x-1" />
                 </span>
