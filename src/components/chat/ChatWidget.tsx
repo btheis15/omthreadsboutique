@@ -77,6 +77,35 @@ export function ChatWidget() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  // Where the product page's buy buttons are (see the button placement below).
+  const [stickyBuyHeight, setStickyBuyHeight] = useState(0);
+  const [buyInView, setBuyInView] = useState(false);
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>("[data-sticky-buy]");
+    const buy = document.getElementById("buy-buttons");
+    const measure = () => setStickyBuyHeight(bar && bar.dataset.stickyBuy === "shown" ? bar.offsetHeight : 0);
+    const first = requestAnimationFrame(() => {
+      measure();
+      if (!buy) setBuyInView(false);
+    });
+    const watchers: { disconnect(): void }[] = [];
+    if (bar) {
+      const mo = new MutationObserver(measure);
+      mo.observe(bar, { attributes: true, attributeFilter: ["data-sticky-buy"] });
+      const ro = new ResizeObserver(measure);
+      ro.observe(bar);
+      watchers.push(mo, ro);
+    }
+    if (buy) {
+      const io = new IntersectionObserver(([e]) => setBuyInView(e.isIntersecting), { threshold: 0 });
+      io.observe(buy);
+      watchers.push(io);
+    }
+    return () => {
+      cancelAnimationFrame(first);
+      watchers.forEach((w) => w.disconnect());
+    };
+  }, [pathname]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [convId, setConvId] = useState("");
   const [ownerOnline, setOwnerOnline] = useState(false);
@@ -489,14 +518,20 @@ export function ChatWidget() {
 
   if (!ready) return null;
 
-  const raise = onProduct ? "max-md:bottom-24" : "max-md:bottom-4";
+  // Phones: never cover the buy buttons. Above the sticky buy bar by its real height (price, sale label and the
+  // iPhone's bottom edge change it), and out of the way while the page's own Add to cart button is on screen.
+  const lift = stickyBuyHeight ? stickyBuyHeight + 12 : 16;
+  const tuckAway = buyInView;
   const header = ownerOnline ? "Brian · usually replies in minutes" : "Leave a message. Brian replies by email";
   const nameLocked = askName && !name.trim();
 
   return (
     <>
       {!open && (
-        <div className={`fixed right-4 z-40 flex flex-col items-end gap-2 md:right-6 md:bottom-6 ${raise}`}>
+        <div
+          style={{ ["--chat-lift" as string]: `${lift}px` }}
+          className={`fixed right-4 z-40 flex flex-col items-end gap-2 transition-[bottom,opacity] duration-300 max-md:bottom-[var(--chat-lift)] md:right-6 md:bottom-6 ${tuckAway ? "max-md:pointer-events-none max-md:opacity-0" : ""}`}
+        >
           {invite && (
             <div role="status" className="relative max-w-[17rem] rounded-2xl rounded-br-sm border border-line bg-ivory p-4 pr-11 text-base leading-snug text-ink shadow-lg">
               <button type="button" onClick={openPanel} className="text-left">
