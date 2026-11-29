@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LeafIcon, ShieldIcon } from "@/components/icons";
 import { ProductGrid, productVtName } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
+import { PaymentMarks } from "@/components/PaymentMarks";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { TrackViewContent } from "@/components/TrackViewContent";
 import { ArtisanCard } from "@/components/ArtisanCard";
@@ -144,7 +145,7 @@ export default async function ProductPage({ params }: Props) {
               <h1 className="text-[1.5rem] leading-tight md:text-5xl">{product.title}</h1>
               <EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
-              <ProductPurchase afterPrice={story} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
+              <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} afterPrice={story} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />

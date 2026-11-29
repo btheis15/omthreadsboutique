@@ -16,7 +16,7 @@ import { ProductExpressBuy } from "./ProductExpressBuy";
  */
 const noSubscribe = () => () => {};
 
-export function ProductPurchase({ product, onSiteCheckout, express = null, giftOffer = null, afterPrice = null, usShipLine = null }: { afterPrice?: React.ReactNode; usShipLine?: string | null; product: Product; onSiteCheckout: boolean; express?: ProductExpress | null; giftOffer?: FreeGiftOffer | null }) {
+export function ProductPurchase({ product, onSiteCheckout, express = null, giftOffer = null, afterPrice = null, usShipLine = null, afterBuy = null }: { afterBuy?: React.ReactNode; afterPrice?: React.ReactNode; usShipLine?: string | null; product: Product; onSiteCheckout: boolean; express?: ProductExpress | null; giftOffer?: FreeGiftOffer | null }) {
   const withOptions = hasOptions(product);
   // Opened from a printed tag (/p/<code> → ?option=<id>): that option is chosen, e.g. the colour on the tag.
   // Read after the page loads (the page itself is the same for everyone), until the shopper picks another.
@@ -65,6 +65,7 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
           </span>
         )}
       </p>
+      {product.dimensions && <p className="mt-1 text-sm text-muted">Size {product.dimensions}</p>}
       {shipsFromIndia(product, variant) ? <p className="mt-2 text-sm font-medium text-zari">{INDIA_PRODUCT_NOTE}</p> : usShipLine && <p className="mt-2 text-sm text-muted">{usShipLine}</p>}
       {afterPrice}
       {giftOffer && (
@@ -96,6 +97,7 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
         <AddToCart product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
         {/* Below Add to cart: the one main button first, then the quick Apple Pay / Google Pay way. */}
         {onSiteCheckout && <ProductExpressBuy product={product} variant={variant} express={express} />}
+        {afterBuy}
       </div>
       <StickyBuyBar product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
     </>
