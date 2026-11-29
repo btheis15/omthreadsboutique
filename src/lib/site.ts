@@ -6,8 +6,8 @@ export const site = {
   description: "Kullu shawls from Himachal Pradesh, lohis from Punjab, pashmina and more: shawls and stoles from North India.",
   etsyUrl: "https://omthreadsboutique.etsy.com",
   facebookUrl: "https://www.facebook.com/profile.php?id=61595850270254",
-  contactEmail: "omthreadsboutique@icloud.com",
-  contactMailto: "mailto:omthreadsboutique@icloud.com?subject=Om%20Threads%20Boutique%20Inquiry",
+  contactEmail: "brian@omthreadsboutique.store",
+  contactMailto: "mailto:brian@omthreadsboutique.store?subject=Om%20Threads%20Boutique%20Inquiry",
 };
 
 /** Any link to the /contact page (including ones from admin-edited menus) opens an email instead. */
