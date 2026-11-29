@@ -700,8 +700,8 @@ export function ChatWidget() {
                 B
               </span>
               <div className="min-w-0">
-                <p className="font-display text-lg leading-tight">Brian from Om Threads</p>
-                <p className="flex items-start gap-2 text-base leading-tight text-ivory/85">
+                <p className="truncate font-display text-base leading-tight sm:text-lg">Brian from Om Threads</p>
+                <p className="flex items-start gap-2 text-sm leading-tight text-ivory/85 sm:text-base">
                   <span aria-hidden="true" className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${ownerOnline && !unavailable ? "bg-green-400" : "bg-ivory/40"}`} />
                   <span className="leading-snug">{unavailable ? "Chat is resting" : header}</span>
                 </p>
@@ -710,7 +710,7 @@ export function ChatWidget() {
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {convId && !confirmEnd && (
-                <button type="button" onClick={() => setConfirmEnd(true)} className="flex h-11 items-center rounded-full px-3 text-base underline underline-offset-4 hover:bg-ivory/15">
+                <button type="button" onClick={() => setConfirmEnd(true)} className="flex h-11 items-center whitespace-nowrap rounded-full px-2 text-sm underline underline-offset-4 hover:bg-ivory/15 sm:px-3 sm:text-base">
                   End chat
                 </button>
               )}
