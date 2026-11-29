@@ -7,6 +7,7 @@ import { campaignBySlug, campaigns, SAMPLE_CAMPAIGN } from "@/data/campaigns";
 import { getProduct, getSettings, getT } from "@/lib/catalog";
 import { shipsFrom, startingVariant } from "@/lib/ad-landing";
 import type { Product } from "@/lib/types";
+import { leadImage } from "@/lib/photos";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,12 +31,12 @@ const slim = (p: Product): Product => ({
   type: p.type,
   price: p.price,
   compareAtPrice: p.compareAtPrice,
-  images: p.images.slice(0, 1),
+  images: leadImage(p.images) ? [leadImage(p.images)!] : [],
   shortDescription: "",
   colors: p.colors,
   stock: p.stock,
   options: p.options,
-  variants: p.variants?.map((v) => ({ ...v, image: v.image?.url ? { url: v.image.url, alt: v.image.alt, lqip: v.image.lqip } : undefined })),
+  variants: p.variants?.map((v) => ({ ...v, image: v.image?.url ? { url: v.image.url, alt: v.image.alt, lqip: v.image.lqip, source: v.image.source } : undefined })),
   collections: [],
   featured: p.featured,
   isNew: false,

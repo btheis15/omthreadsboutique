@@ -23,7 +23,14 @@ export type ProductImage = {
   /** The option value (e.g. a color) this photo shows; no tag = shown for every option */
   color?: string;
   swatch?: { base: string; accent: string; pattern: SwatchPattern };
+  /**
+   * What the picture is: "real" = a photo of the piece, "ai_edited" = a real photo edited with AI, "ai" = AI-made.
+   * Absent = unmarked (ordered like a real photo, never labeled). Feed field.
+   */
+  source?: ImageSource;
 };
+
+export type ImageSource = "real" | "ai" | "ai_edited";
 
 /**
  * One combination of options (e.g. Color: Teal), with its own stock and,

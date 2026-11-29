@@ -5,6 +5,7 @@ import { defaultVariant, variantCompareAt, variantLabel, variantPrice } from "@/
 import { ArrowIcon } from "./icons";
 import { formatPrice } from "@/lib/site";
 import { ProductImage } from "./ProductImage";
+import { thumbImage } from "@/lib/photos";
 
 /** The owner's Hot Sale pieces that can still be bought (each with its first in-stock option), in the owner's order. */
 export function hotSalePicks(products: Product[], ids: string[]) {
@@ -57,7 +58,7 @@ export function HotSale({
                 aria-label={`${product.title}${option ? `, ${option}` : ""}, ${formatPrice(price)}${onSale ? `, ${Math.round((1 - price / compareAt!) * 100)}% off` : ""}: ${onSiteCheckout ? t("homeHotBuy") : t("homeHotView")}`}
               >
                 <div className="relative aspect-[4/5] w-12 shrink-0 overflow-hidden rounded-lg bg-sand md:w-20">
-                  <ProductImage image={variant?.image ?? product.images[0]} sizes="80px" className="transition duration-[1200ms] ease-soft group-hover:scale-[1.08]" />
+                  <ProductImage image={thumbImage(product.images, variant)} sizes="80px" className="transition duration-[1200ms] ease-soft group-hover:scale-[1.08]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-[0.8rem] leading-snug md:text-[0.95rem]">{product.title}</p>

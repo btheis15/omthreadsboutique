@@ -7,6 +7,7 @@ import { american } from "@/lib/american";
 import { cart } from "./cart/store";
 import { ExternalIcon } from "./icons";
 import { Price } from "./Price";
+import { thumbImage } from "@/lib/photos";
 
 /** variant: the option chosen, for a product with options. */
 type Props = { product: Product; variant?: ProductVariant; onSiteCheckout: boolean };
@@ -19,7 +20,7 @@ const addToCart = (product: Product, variant?: ProductVariant) =>
     slug: product.slug,
     title: product.title,
     price: variantPrice(product, variant),
-    image: variant?.image ?? product.images[0],
+    image: thumbImage(product.images, variant),
     etsyUrl: product.etsyUrl,
     maxQty: variant ? variant.stock : product.stock,
     fromIndia: shipsFromIndia(product, variant) || undefined,

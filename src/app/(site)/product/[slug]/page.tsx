@@ -19,6 +19,7 @@ import { craftByValue, isWovenCraft, colorLabel, materialLabel, typeByValue } fr
 import { formatPrice, site, siteUrl } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { defaultVariant, hasOptions, priceRange, variantAvailable } from "@/lib/variants";
+import { realFirst } from "@/lib/photos";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -98,7 +99,7 @@ export default async function ProductPage({ params }: Props) {
     "@type": "Product",
     name: product.title,
     description: product.shortDescription,
-    image: product.images.flatMap((i) => (i.url ? [new URL(i.url, siteUrl()).toString()] : [])),
+    image: realFirst(product.images).flatMap((i) => (i.url ? [new URL(i.url, siteUrl()).toString()] : [])),
     material: materialLabel(lists, product.material),
     color: product.colors.map((c) => colorLabel(lists, c)).join(", ") || undefined,
     brand: { "@type": "Brand", name: t("siteName") },

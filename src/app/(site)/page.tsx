@@ -12,6 +12,7 @@ import { directVideoUrl, getCollections, getLists, getT, getProducts, getSetting
 import { carriedCrafts } from "@/lib/lists";
 import { liveCheckout } from "@/lib/payments";
 import { site } from "@/lib/site";
+import { leadImage, storyImage } from "@/lib/photos";
 
 export const revalidate = 300;
 
@@ -49,7 +50,7 @@ export default async function HomePage() {
       <Hero
         title={settings.heroTitle || t("heroTitleFallback")}
         subtitle={settings.heroSubtitle || t("siteDescription")}
-        image={settings.heroImage ?? heroProduct?.images[0]}
+        image={settings.heroImage ?? leadImage(heroProduct?.images)}
         images={settings.heroImages?.length ? settings.heroImages : undefined}
         greeting={t("homeGreeting")}
         shopLabel={t("heroButtonShop")}
@@ -98,7 +99,7 @@ export default async function HomePage() {
                   <div className="arch absolute -inset-[7px] bg-ivory" aria-hidden="true" />
                   <div className="arch relative aspect-[4/5] overflow-hidden bg-sand" data-reveal="curtain">
                     <ProductImage
-                      image={c.product!.images[0]}
+                      image={leadImage(c.product!.images)}
                       sizes="(min-width: 640px) 45vw, 90vw"
                       className="transition duration-[1400ms] ease-soft group-hover:scale-[1.06]"
                     />
@@ -187,7 +188,7 @@ export default async function HomePage() {
               {storyProduct && (
                 <div className="parallax absolute inset-0">
                   <ProductImage
-                    image={storyProduct.images[1] ?? storyProduct.images[0]}
+                    image={storyImage(storyProduct.images)}
                     sizes="(min-width: 768px) 40vw, 90vw"
                   />
                 </div>

@@ -7,6 +7,7 @@ import type { Product } from "@/lib/types";
 import { listingCompareAt, lowStockLeft, priceRange } from "@/lib/variants";
 import { Price } from "./Price";
 import { ProductImage } from "./ProductImage";
+import { realFirst } from "@/lib/photos";
 
 export function Badge({ product }: { product: Product }) {
   const label = isSoldOut(product)
@@ -43,7 +44,7 @@ export async function ProductCard({
   morph?: boolean;
   index?: number;
 }) {
-  const [first, second] = product.images;
+  const [first, second] = realFirst(product.images);
   const craft = craftByValue(await getLists(), product.craft);
   const image = (
     <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-sand shadow-[0_1px_0_rgba(35,49,66,0.04)] transition-shadow duration-500 group-hover:shadow-[0_18px_40px_-18px_rgba(35,49,66,0.45)]">

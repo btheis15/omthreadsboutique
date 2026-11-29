@@ -6,6 +6,7 @@ import { getLists, getProduct, getProducts, isSoldOut } from "@/lib/catalog";
 import { formatPrice, site, siteUrl } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { listingCompareAt, priceRange } from "@/lib/variants";
+import { leadImage } from "@/lib/photos";
 
 /**
  * The card a product link unfolds into when it's texted, posted or shared
@@ -176,7 +177,7 @@ function Brand({ logoSrc, domain }: { logoSrc: string; domain: string }) {
 
 /** The piece's first photo as a data URL, or nothing if it can't be had (the card then shows the logo). */
 async function photoFor(product?: Product): Promise<string | undefined> {
-  const url = product?.images.find((i) => i.url)?.url;
+  const url = leadImage(product?.images.filter((i) => i.url))?.url;
   if (!url) return undefined;
   const ours = url.match(/^\/media\/([^/]+)\/(\d+)\.webp$/);
   // Photos from the admin come in set widths (828 is always one of them when the photo is wider).
