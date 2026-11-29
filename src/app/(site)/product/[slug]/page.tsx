@@ -9,6 +9,7 @@ import { TrackViewContent } from "@/components/TrackViewContent";
 import { ArtisanCard } from "@/components/ArtisanCard";
 import { Stars } from "@/components/Stars";
 import { EtsyRatingLine } from "@/components/EtsyRatingLine";
+import { ProductEtsyReview } from "@/components/ProductEtsyReview";
 import { PartnerShareBar } from "@/components/partners/PartnerShareBar";
 import { RichText } from "@/components/RichText";
 import { directVideoUrl, getCheckout, getLists, getProduct, getT, getProducts, getSettings, getTestimonials, getEtsyReviews, isSoldOut, relatedProducts } from "@/lib/catalog";
@@ -65,12 +66,15 @@ export default async function ProductPage({ params }: Props) {
   const review = testimonials.find(about) ?? testimonials[0];
   // Shown under the price for the picked colour when it has stock in the US (India-only colours get the India note instead).
   const usShipLine = t("productTrustLine", { days: settings.returnDays, shipsWithin: settings.shipsWithin || "1–2 business days" });
+  // The newest Etsy review written about this very piece, if any. Never made up: nothing shows without one.
+  const pieceReview = etsyReviews.filter((r) => r.productSlug === product.slug && r.text.trim()).sort((a, b) => b.date.localeCompare(a.date))[0];
   const story = (
     <div className="mt-3 space-y-1 text-[0.95rem] leading-snug">
       <p className="font-medium">{t(woven ? "productStoryWoven" : "productStoryMade", { origin: product.origin || "India" })}</p>
       <p className="text-ink/85">{t("productStoryFamily")}</p>
       {pickup && <p className="text-sm text-muted">{pickup.cents === 0 ? t("productPickupFree") : t("productPickupPaid", { price: formatPrice(pickup.cents / 100) })}</p>}
-      {review && (
+      {pieceReview && <ProductEtsyReview review={pieceReview} />}
+      {review && !pieceReview && (
         <figure className="mt-3 rounded-lg bg-sand px-3 py-2 text-sm">
           {review.rating && <Stars rating={review.rating} className="text-base" />}
           <blockquote className="line-clamp-3 italic">“{review.quote}”</blockquote>
@@ -140,7 +144,7 @@ export default async function ProductPage({ params }: Props) {
               <h1 className="text-[1.5rem] leading-tight md:text-5xl">{product.title}</h1>
               <EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
-              <ProductPurchase afterPrice={story} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && product ? giftOffer(checkoutInfo?.freeGift, all) : null} />
+              <ProductPurchase afterPrice={story} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />
@@ -163,7 +167,7 @@ export default async function ProductPage({ params }: Props) {
                   </Accordion>
                 )}
                 {details.length > 0 && (
-                  <Accordion title={t("productAccDetails")} defaultOpen={!product.description?.length}>
+                  <Accordion title={t("productAccDetails")} defaultOpen>
                     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[0.95rem]">
                       {details.map((d) => (
                         <div key={d.label} className="contents">
@@ -175,7 +179,7 @@ export default async function ProductPage({ params }: Props) {
                   </Accordion>
                 )}
                 {product.care && (
-                  <Accordion title={t("productAccCare")}>
+                  <Accordion title={t("productAccCare")} defaultOpen>
                     <p className="leading-relaxed">{product.care}</p>
                     <Link href="/care-guide" className="mt-2 inline-block text-sm underline underline-offset-4">
                       {t("productCareLink")}
