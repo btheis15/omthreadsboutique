@@ -17,7 +17,6 @@ import { makeT } from "@/lib/site-text";
 import { checkoutMeta } from "@/lib/attribution";
 import { track } from "@/lib/track";
 import type { CheckoutInfo } from "@/lib/types";
-import { ExpressPay } from "./ExpressPay";
 import { PayPalButtons } from "./PayPalButtons";
 import { PiecePhotosViewer, photosFor } from "./PiecePhotos";
 import { PieceSpotlight, PieceTrust } from "./PieceSpotlight";
@@ -217,17 +216,10 @@ export function CheckoutView({
   // The shop says when a cart can't be priced live (an export over the AES limit): the flat prices apply to that cart.
   const [flatFor, setFlatFor] = useState<string | null>(null);
   const flatKey = JSON.stringify([placeCode, items.map((i) => [i.productId, i.variantId, i.qty]), gift?.variantId ?? gift?.productId ?? null]);
-  // Shipping priced live for this place (the Apple Pay sheet asks for the address itself, so it doesn't depend on the choice below).
-  const shipLive = place?.live === true && flatFor !== flatKey;
-  const live = fulfil === "ship" && shipLive;
+  const live = fulfil === "ship" && place?.live === true && flatFor !== flatKey;
   const needsForm = asksAddress(provider, fulfil) || live;
-  // Apple Pay / Google Pay without typing the address: only where the shop prices shipping live and Stripe can take it.
-  // Shown on step 1 whatever "How would you like to get it?" says: paying this way always ships to the wallet's address.
-  const liveCountries = checkout?.countries.filter((c) => c.live === true).map((c) => c.code) ?? [];
-  const expressOn = Boolean(shipLive && checkout?.providers.includes("stripe") && checkout.stripe?.express && checkout.stripe.publishableKey && liveCountries.length);
-  // True only while the express button is really showing on this device (then the card option drops the wallet wording).
-  const [walletsReady, setWalletsOnPage] = useState(false);
-  const walletsOnPage = expressOn && walletsReady;
+  // Apple Pay / Google Pay live on the product page and in the cart, so the checkout page is the form only (Stripe's own
+  // payment page still offers wallets to anyone who came here).
   const [moreRates, setMoreRates] = useState(false);
   const itemCount = items.reduce((n, i) => n + i.qty, 0);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -507,7 +499,6 @@ export function CheckoutView({
           meta: checkoutMeta(),
           coupon: coupon?.code,
           provider,
-          walletsOnPage: walletsOnPage && provider === "stripe" && fulfil === "ship" && placeCode !== "IN" ? true : undefined,
           country: placeCode,
           fulfillment: fulfil,
           rateId: fulfil === "ship" ? (live ? chosenRate?.id : rate?.id) : undefined,
@@ -673,9 +664,7 @@ export function CheckoutView({
       <span>
         <span className="block font-medium">
           {p === "stripe"
-            ? walletsOnPage && fulfil === "ship" && placeCode !== "IN"
-              ? t("payStripeCardLabel")
-              : `Card, Apple Pay or Google Pay${placeCode === "IN" ? ", or UPI" : ""}`
+            ? `Card, Apple Pay or Google Pay${placeCode === "IN" ? ", or UPI" : ""}`
             : p === "paypal"
               ? "PayPal"
               : p === "exodus"
@@ -891,22 +880,6 @@ export function CheckoutView({
 
       {checkout && place && rate && (
         <div className={`mt-8 space-y-8 ${stepped ? "max-md:mt-4 max-md:space-y-4" : ""}`}>
-          {expressOn && checkout?.stripe && (
-            <div className={`${provider === "stripe" ? "" : "hidden"} ${hideUnless(1)}`} onPointerDownCapture={fireInitiate}>
-            <ExpressPay
-              publishableKey={checkout.stripe.publishableKey}
-              lines={lines}
-              openingCents={subtotalCents - discount}
-              coupon={coupon?.code}
-              giftNote={giftNote}
-              countries={liveCountries}
-              title={t("expressTitle")}
-              orText={t("expressOr")}
-              onAvailable={setWalletsOnPage}
-            />
-            </div>
-          )}
-
           {(pickup || delivery) && usCovers && (
             <section className={hideUnless(1)}>
               <h2 className="text-xl">How would you like to get it?</h2>

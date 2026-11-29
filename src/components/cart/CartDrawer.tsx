@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { ExpressPay } from "@/app/(site)/checkout/ExpressPay";
+import type { ProductExpress } from "@/lib/payments";
 import { Bold } from "@/components/Bold";
 import { Price } from "@/components/Price";
 import { formatPrice } from "@/lib/site";
@@ -9,12 +11,19 @@ import { makeT } from "@/lib/site-text";
 import { CloseIcon, MinusIcon, PlusIcon } from "../icons";
 import { ProductImage } from "../ProductImage";
 import type { FreeGiftOffer } from "@/lib/free-gift";
-import { FreeGift, GiftGuard } from "./FreeGift";
+import { FreeGift, GiftGuard, giftLine } from "./FreeGift";
 import { cart, useCart } from "./store";
 
-export function CartDrawer({ freeShippingThreshold, text, freeGift = null }: { freeShippingThreshold: number; text?: Record<string, string>; freeGift?: FreeGiftOffer | null }) {
+export function CartDrawer({ freeShippingThreshold, text, freeGift = null, express = null }: { freeShippingThreshold: number; text?: Record<string, string>; freeGift?: FreeGiftOffer | null; express?: ProductExpress | null }) {
   const t = makeT(text);
   const { items, open, subtotal, count, gift } = useCart();
+  // Apple Pay / Google Pay for the whole bag, beside Checkout. Only while the drawer is open (Stripe.js loads then),
+  // and not while a free gift is due but not picked yet, so nobody pays without the pouch they were promised.
+  const [wallet, setWallet] = useState(false);
+  const giftDue = Boolean(freeGift && count >= freeGift.minItems);
+  const expressShown = Boolean(express && open && items.length > 0 && (!giftDue || gift));
+  const expressLines = [...items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty })), ...(giftDue && gift ? [giftLine(gift)] : [])];
+  const expressCents = items.reduce((n, i) => n + Math.round(i.price * 100) * i.qty, 0);
 
   useEffect(() => {
     if (!open) return;
@@ -167,14 +176,20 @@ export function CartDrawer({ freeShippingThreshold, text, freeGift = null }: { f
                   <span aria-hidden="true">🎁</span> {t("cartGiftPickFirst")}
                 </p>
               )}
-              <Link
-                href="/checkout"
-                className="btn btn-primary w-full"
-                onClick={() => cart.close()}
-                tabIndex={open ? 0 : -1}
-              >
-                Checkout
-              </Link>
+              {/* Like the product page: an outlined Checkout beside the solid Apple Pay button once the wallet is showing. */}
+              <div className={wallet && expressShown ? "grid grid-cols-2 items-start gap-3" : ""}>
+                <Link
+                  href="/checkout"
+                  className={`btn w-full ${wallet && expressShown ? "btn-outline border-2" : "btn-primary"}`}
+                  onClick={() => cart.close()}
+                  tabIndex={open ? 0 : -1}
+                >
+                  Checkout
+                </Link>
+                {expressShown && express && (
+                  <ExpressPay bare publishableKey={express.publishableKey} lines={expressLines} openingCents={expressCents} countries={express.countries} onAvailable={setWallet} />
+                )}
+              </div>
             </div>
           </>
         )}
