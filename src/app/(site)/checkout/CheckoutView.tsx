@@ -1322,13 +1322,19 @@ export function CheckoutView({
           {step === 2 && nextBlocked && <p className="mb-2 text-center text-xs text-muted">{quoteBusy ? t("shipFinding") : t("shipPickFirst")}</p>}
           {Object.keys(fieldErrors).length > 0 && step === 1 && <p role="alert" className="mb-2 text-center text-xs text-sale">Please fix the highlighted fields.</p>}
           <div className="flex gap-3">
+            {/* Step 1: a way back to the shop (e.g. to add the piece that earns the free pouch), where Back sits later. */}
+            {step === 1 && (
+              <Link href="/shop" className="btn btn-outline h-14 flex-1 whitespace-nowrap px-3 text-base">
+                Continue shopping
+              </Link>
+            )}
             {step > 1 && (
               <button type="button" onClick={() => goTo((step - 1) as 1 | 2)} className="btn btn-outline h-14 flex-1 text-base">
                 Back
               </button>
             )}
             {step < 3 ? (
-              <button type="button" onClick={goNext} disabled={nextBlocked} className="btn btn-primary h-14 flex-[2] text-base">
+              <button type="button" onClick={goNext} disabled={nextBlocked} className={`btn btn-primary h-14 text-base ${step === 1 ? "flex-1" : "flex-[2]"}`}>
                 Next
               </button>
             ) : (
