@@ -10,7 +10,6 @@ import { BorderBand, Divider, JaaliPattern, Mandala, Paisley } from "@/component
 import { ProductCard } from "@/components/ProductCard";
 import { ProductImage } from "@/components/ProductImage";
 import { directVideoUrl, getCollections, getLists, getT, getProducts, getSettings, getTestimonials, getEtsyReviews, isSoldOut } from "@/lib/catalog";
-import { friendlyType } from "@/lib/friendly";
 import { variantAvailable } from "@/lib/variants";
 import { carriedCrafts } from "@/lib/lists";
 import { liveCheckout } from "@/lib/payments";
