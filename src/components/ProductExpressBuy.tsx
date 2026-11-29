@@ -16,7 +16,7 @@ import { thumbImage } from "@/lib/photos";
  * Paying this way leaves the shopper's bag alone: it is set aside for the payment (as a Hot Sale piece does) and
  * comes back on the receipt page, or right away if the payment doesn't go through.
  */
-export function ProductExpressBuy({ product, variant, express }: { product: Product; variant?: ProductVariant; express: ProductExpress | null }) {
+export function ProductExpressBuy({ product, variant, express, onAvailable }: { product: Product; variant?: ProductVariant; express: ProductExpress | null; onAvailable?: (v: boolean) => void }) {
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!express) return;
@@ -42,9 +42,10 @@ export function ProductExpressBuy({ product, variant, express }: { product: Prod
   const line = { productId: product.id, variantId: variant?.id, qty: 1 };
   const key = cartKey(product.id, variant?.id);
   return (
-    <div className="mt-3" data-express-buy>
+    <div data-express-buy>
       <ExpressPay
         bare
+        onAvailable={onAvailable}
         publishableKey={express.publishableKey}
         lines={[line]}
         openingCents={Math.round(price * 100)}
