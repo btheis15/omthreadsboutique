@@ -178,7 +178,7 @@ export function ChatWidget() {
 
   const poll = useCallback(async () => {
     if (!convRef.current) return;
-    const q = new URLSearchParams({ visitorId: visitorRef.current, conversationId: convRef.current, after: String(lastIdRef.current) });
+    const q = new URLSearchParams({ visitorId: visitorRef.current, conversationId: convRef.current, after: String(lastIdRef.current), page: window.location.pathname.slice(0, 200) });
     const r = await api(`/api/chat/poll?${q}`);
     if (r.unavailable) return setUnavailable(true);
     setUnavailable(false);
