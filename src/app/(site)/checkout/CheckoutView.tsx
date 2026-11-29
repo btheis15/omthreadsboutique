@@ -217,11 +217,14 @@ export function CheckoutView({
   // The shop says when a cart can't be priced live (an export over the AES limit): the flat prices apply to that cart.
   const [flatFor, setFlatFor] = useState<string | null>(null);
   const flatKey = JSON.stringify([placeCode, items.map((i) => [i.productId, i.variantId, i.qty]), gift?.variantId ?? gift?.productId ?? null]);
-  const live = fulfil === "ship" && place?.live === true && flatFor !== flatKey;
+  // Shipping priced live for this place (the Apple Pay sheet asks for the address itself, so it doesn't depend on the choice below).
+  const shipLive = place?.live === true && flatFor !== flatKey;
+  const live = fulfil === "ship" && shipLive;
   const needsForm = asksAddress(provider, fulfil) || live;
   // Apple Pay / Google Pay without typing the address: only where the shop prices shipping live and Stripe can take it.
+  // Shown on step 1 whatever "How would you like to get it?" says: paying this way always ships to the wallet's address.
   const liveCountries = checkout?.countries.filter((c) => c.live === true).map((c) => c.code) ?? [];
-  const expressOn = Boolean(fulfil === "ship" && live && checkout?.providers.includes("stripe") && checkout.stripe?.express && checkout.stripe.publishableKey && liveCountries.length);
+  const expressOn = Boolean(shipLive && checkout?.providers.includes("stripe") && checkout.stripe?.express && checkout.stripe.publishableKey && liveCountries.length);
   // True only while the express button is really showing on this device (then the card option drops the wallet wording).
   const [walletsReady, setWalletsOnPage] = useState(false);
   const walletsOnPage = expressOn && walletsReady;
@@ -670,7 +673,7 @@ export function CheckoutView({
       <span>
         <span className="block font-medium">
           {p === "stripe"
-            ? walletsOnPage && placeCode !== "IN"
+            ? walletsOnPage && fulfil === "ship" && placeCode !== "IN"
               ? t("payStripeCardLabel")
               : `Card, Apple Pay or Google Pay${placeCode === "IN" ? ", or UPI" : ""}`
             : p === "paypal"
