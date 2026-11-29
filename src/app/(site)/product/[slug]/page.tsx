@@ -72,7 +72,6 @@ export default async function ProductPage({ params }: Props) {
   const story = (
     <div className="mt-3 space-y-1 text-[0.95rem] leading-snug">
       <p className="font-medium">{t(woven ? "productStoryWoven" : "productStoryMade", { origin: product.origin || "India" })}</p>
-      <p className="text-ink/85">{t("productStoryFamily")}</p>
       {pickup && <p className="text-sm text-muted">{pickup.cents === 0 ? t("productPickupFree") : t("productPickupPaid", { price: formatPrice(pickup.cents / 100) })}</p>}
       {pieceReview && <ProductEtsyReview review={pieceReview} />}
       {review && !pieceReview && (
