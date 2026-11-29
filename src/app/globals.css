@@ -1702,6 +1702,12 @@
   font-size: 0.85rem;
 }
 
+/* Search suggestions open: the chat button steps aside so it never covers them. */
+html.search-open [data-chat-launcher] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* A phone shopper who arrived from an ad has a bottom bar (price + Buy now); keep the page's end clear of it. */
 @media (max-width: 767px) {
   html.ad-bar body {
