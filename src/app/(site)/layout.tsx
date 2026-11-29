@@ -8,19 +8,21 @@ import { MetaPixel } from "@/components/MetaPixel";
 import { RevealObserver } from "@/components/motion/RevealObserver";
 import { SaleBanner } from "@/components/SaleBanner";
 import { PartnerRef } from "@/components/PartnerRef";
+import { productExpress } from "@/lib/payments";
 import { catalogSource, getCheckout, getLists, getMenus, getProducts, getSettings, getTextOverrides } from "@/lib/catalog";
 import { giftOffer } from "@/lib/free-gift";
 import { makeT } from "@/lib/site-text";
 import { carriedCrafts, typesWithProducts } from "@/lib/lists";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, products, checkout, lists, text, menus] = await Promise.all([
+  const [settings, products, checkout, lists, text, menus, express] = await Promise.all([
     getSettings(),
     getProducts(),
     getCheckout(),
     getLists(),
     getTextOverrides(),
     getMenus(),
+    productExpress(),
   ]);
   const t = makeT(text);
   const crafts = carriedCrafts(lists, products).map(({ value, label, hindi }) => ({ value, label, hindi }));
@@ -72,7 +74,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         text={text}
         menu={menus.footer}
       />
-      <CartDrawer freeShippingThreshold={settings.freeShippingThreshold} text={text} freeGift={giftOffer(checkout?.freeGift, products)} />
+      <CartDrawer freeShippingThreshold={settings.freeShippingThreshold} text={text} freeGift={giftOffer(checkout?.freeGift, products)} express={express} />
       <ChatWidget />
       <RevealObserver />
       <PartnerRef />
