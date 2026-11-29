@@ -31,7 +31,7 @@ export function Hero({ title, subtitle, image, images, videoUrl, poster, greetin
   const tight = Boolean(aside);
   return (
     <section
-      className={`relative isolate flex flex-col overflow-hidden bg-indigo-deep text-ivory md:h-[88vh] md:min-h-[520px] ${
+      className={`relative isolate flex flex-col overflow-hidden bg-indigo-deep text-ivory md:h-[72vh] md:min-h-[500px] ${
         // With the Hot Sale pieces it may grow on a small phone rather than cut anything off.
         aside ? "min-h-[82svh]" : "h-[82svh] min-h-[520px]"
       }`}
@@ -63,7 +63,7 @@ export function Hero({ title, subtitle, image, images, videoUrl, poster, greetin
       <Mandala className="animate-spin-slow pointer-events-none absolute -top-24 -right-32 -z-10 size-[26rem] text-zari-light/25 md:-top-32 md:right-[-8rem] md:size-[44rem]" />
 
       <div
-        className={`container-page flex flex-1 flex-col justify-end md:flex-row md:items-end md:justify-between md:gap-12 md:pt-0 md:pb-24 ${tight ? "pt-20 pb-5" : "pb-14"}`}
+        className={`container-page flex flex-1 flex-col justify-end md:flex-row md:items-center md:justify-between md:gap-12 md:py-12 ${tight ? "pt-20 pb-5" : "pb-14"}`}
       >
         <div>
           <p className="animate-rise font-deva text-xl text-zari-light md:text-2xl" style={{ "--i": 0 } as React.CSSProperties}>

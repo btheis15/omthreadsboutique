@@ -132,8 +132,10 @@ export function ProductGallery({
   const zoomImages = slides.filter((s): s is Extract<Slide, { kind: "image" }> => s.kind === "image");
 
   return (
-    <div className="md:flex md:flex-row-reverse md:gap-4">
-      <div className="relative md:flex-1">
+    // On desktop the photo stays in view while the (much taller) info column scrolls. Its height is capped to the
+    // viewport (4:5, so width = 0.8 x height) so photo + thumbnails always fit under the sticky header.
+    <div className="md:sticky md:top-24 md:mx-auto md:w-full md:max-w-[calc((100svh-15rem)*0.8)] md:self-start">
+      <div className="relative">
         {videos.length > 0 && (
           <div className="mb-3 flex gap-2 px-4 md:px-0" role="tablist" aria-label="Photos and videos">
             {(["photos", "videos"] as const).map((v) => (
@@ -230,7 +232,7 @@ export function ProductGallery({
       </div>
 
       {slides.length > 1 && (
-        <div className="hidden w-20 shrink-0 flex-col gap-3 md:flex">
+        <div className="no-scrollbar mt-3 hidden gap-2 overflow-x-auto p-1 md:flex">
           {slides.map((s, i) => (
             <button
               key={i}
@@ -238,12 +240,12 @@ export function ProductGallery({
               onClick={() => goTo(i)}
               aria-label={`Show slide ${i + 1}`}
               aria-current={i === active}
-              className={`relative aspect-[4/5] overflow-hidden rounded-md bg-sand ring-offset-2 ring-offset-ivory transition ${
+              className={`relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-md bg-sand ring-offset-2 ring-offset-ivory transition ${
                 i === active ? "ring-1 ring-ink" : "opacity-70 hover:opacity-100"
               }`}
             >
               {s.kind === "image" || !s.poster ? (
-                <ProductImage image={s.kind === "image" ? s.image : images[0]} sizes="80px" />
+                <ProductImage image={s.kind === "image" ? s.image : images[0]} sizes="64px" />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={s.poster} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />

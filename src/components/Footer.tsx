@@ -68,12 +68,12 @@ export function Footer({
           <NewsletterForm tone="dark" text={text} />
         </div>
 
-        <div className="grid grid-cols-2 gap-8 border-t border-ivory/15 pt-10 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 border-t border-ivory/15 pt-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
             <p className="flex items-center gap-3 font-display text-2xl">
               <Image src={logo} alt="" sizes="56px" className="size-14 shrink-0" /> {t("siteName")}
             </p>
-            <p className="mt-2 max-w-xs text-sm text-ivory/70">{t("siteTagline")}.</p>
+            <p className="mt-2 max-w-xs text-sm text-ivory/70 md:text-[0.9375rem]">{t("siteTagline")}.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <a
                 href={site.etsyUrl}
@@ -105,7 +105,7 @@ export function Footer({
           </div>
           {(partnersOpen && !menu ? allGroups.map((g) => (g.title === "About" ? { ...g, links: [...g.links, { href: "/partners", label: "Sell for Om Threads" }] } : g)) : allGroups).map((g) => (
             <div key={g.title}>
-              <h3 className="mb-3 font-sans text-xs font-semibold tracking-[0.2em] text-zari-light uppercase">{g.title}</h3>
+              <h3 className="mb-3 font-sans text-xs font-semibold tracking-[0.2em] md:text-sm text-zari-light uppercase">{g.title}</h3>
               <ul className="space-y-1">
                 {g.links.map((l) => (
                   <li key={l.href}>
@@ -119,7 +119,7 @@ export function Footer({
           ))}
         </div>
 
-        <p className="mt-12 text-xs text-ivory/55">
+        <p className="mt-12 text-xs text-ivory/55 md:text-sm">
           {t("footerCopyright", { year: new Date().getFullYear(), name: t("siteName") })}
         </p>
       </div>

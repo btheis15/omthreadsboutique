@@ -43,7 +43,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       {catalogSource === "sample" && (
-        <div className="bg-marigold px-4 py-1.5 text-center text-xs font-medium text-ink">
+        <div className="bg-marigold px-4 py-1.5 text-center text-xs font-medium text-ink md:text-sm">
           Preview mode: showing sample products. Connect the admin to show your own (see ADMIN_GUIDE.md).
         </div>
       )}
@@ -55,12 +55,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       )}
       {settings.freeShippingThreshold > 0 && (
-        <div className={`bg-marigold px-4 py-1.5 text-center text-xs font-medium tracking-wide text-ink ${settings.announcement ? "max-md:hidden" : ""}`}>
+        <div className={`bg-marigold px-4 py-1.5 text-center text-xs font-medium tracking-wide text-ink md:text-sm ${settings.announcement ? "max-md:hidden" : ""}`}>
           {settings.freeShippingThreshold < 1 ? t("promiseFreeShippingAll") : `Free US shipping on orders $${settings.freeShippingThreshold}+`}
         </div>
       )}
       {settings.announcement && (
-        <div className={`bg-indigo-deep px-4 py-2 text-center text-xs tracking-wide text-ivory/90 ${settings.freeShippingThreshold > 0 ? "max-md:hidden" : ""}`}>
+        <div className={`bg-indigo-deep px-4 py-2 text-center text-xs tracking-wide text-ivory/90 md:text-sm ${settings.freeShippingThreshold > 0 ? "max-md:hidden" : ""}`}>
           <span className="font-deva mr-2 text-zari-light">ॐ</span>
           {settings.announcement}
         </div>
