@@ -25,6 +25,7 @@ import type { Product } from "@/lib/types";
 import { type StockSplit, allocateLine, preferFor, regularKey, usShort, variantLabel, variantPrice } from "@/lib/variants";
 import { Price } from "@/components/Price";
 import type { PiecePhotos } from "@/app/api/piece-photos/route";
+import { thumbImage } from "@/lib/photos";
 
 type Provider = CheckoutInfo["providers"][number];
 type Fulfil = "ship" | "pickup" | "delivery";
@@ -824,7 +825,7 @@ export function CheckoutView({
               slug: spotlight.slug,
               title: spotlight.title,
               price: variantPrice(spotlight, v),
-              image: v.image ?? spotlight.images[0],
+              image: thumbImage(spotlight.images, v),
               etsyUrl: spotlight.etsyUrl,
               maxQty: v.stock,
             })

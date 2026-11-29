@@ -9,6 +9,7 @@
 import { formatPrice } from "./site";
 import type { Lists, Product, ProductImage } from "./types";
 import { variantAvailable, variantCompareAt, variantPrice } from "./variants";
+import { leadImage, thumbImage } from "./photos";
 
 /** An option that can be bought right now. `color` is the quiz's color key (see `colorKey`). */
 export type QuizVariant = { id: string; color?: string; price: number; compareAt?: number; image?: ProductImage };
@@ -104,7 +105,7 @@ function toQuizProduct(p: Product, lists: Lists, occasionsOf: (p: Product) => st
       color: colorAt >= 0 && v.values[colorAt] ? colorKey(lists, v.values[colorAt]) : undefined,
       price: variantPrice(p, v),
       compareAt: variantCompareAt(p, v),
-      image: v.image,
+      image: thumbImage(p.images, v),
     });
   }
   // Has options but none can be bought: sold out in practice.
@@ -115,7 +116,7 @@ function toQuizProduct(p: Product, lists: Lists, occasionsOf: (p: Product) => st
     title: p.title,
     featured: p.featured,
     publishedAt: p.publishedAt,
-    image: p.images[0],
+    image: leadImage(p.images),
     price: variants.length ? Math.min(...variants.map((v) => v.price)) : p.price,
     compareAt: variants.length ? undefined : p.compareAtPrice,
     variants,

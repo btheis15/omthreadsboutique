@@ -9,6 +9,7 @@ import { american } from "@/lib/american";
 import type { Product } from "@/lib/types";
 import { defaultVariant, regularPrices, stockSplit, variantAvailable, variantLabel, variantPrice } from "@/lib/variants";
 import { CheckoutView } from "./CheckoutView";
+import { thumbImage } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
@@ -55,7 +56,7 @@ async function metaShopsCart(param: string | string[] | undefined): Promise<Omit
           slug: product.slug,
           title: product.title,
           price: variantPrice(product, variant),
-          image: variant?.image ?? product.images[0],
+          image: thumbImage(product.images, variant),
           etsyUrl: product.etsyUrl,
           // Room for Meta's quantity, so the cart doesn't cut it down to the stock count.
           maxQty: stock === undefined ? undefined : Math.max(stock, qty),
@@ -105,7 +106,7 @@ async function directProduct(
       slug: product.slug,
       title: product.title,
       price: variantPrice(product, variant),
-      image: variant?.image ?? product.images[0],
+      image: thumbImage(product.images, variant),
       etsyUrl: product.etsyUrl,
       maxQty: stock,
       qty: 1,

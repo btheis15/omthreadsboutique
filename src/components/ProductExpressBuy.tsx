@@ -6,6 +6,7 @@ import type { ProductExpress } from "@/lib/payments";
 import type { Product, ProductVariant } from "@/lib/types";
 import { variantLabel, variantPrice } from "@/lib/variants";
 import { cart, cartKey, useCart } from "./cart/store";
+import { thumbImage } from "@/lib/photos";
 
 /**
  * Apple Pay / Google Pay "Buy now" for the piece (and color) on the page, quantity 1: the same wallet button and
@@ -59,7 +60,7 @@ export function ProductExpressBuy({ product, variant, express }: { product: Prod
               slug: product.slug,
               title: product.title,
               price,
-              image: variant?.image ?? product.images[0],
+              image: thumbImage(product.images, variant),
               etsyUrl: product.etsyUrl,
               maxQty: stock,
               qty: 1,

@@ -8,6 +8,7 @@ import { variantAvailable, variantCompareAt, variantLabel, variantPrice } from "
 import { Price } from "../Price";
 import { AdBuyBar } from "./AdBuyBar";
 import { ProductImage } from "../ProductImage";
+import { thumbImage } from "@/lib/photos";
 
 /**
  * One piece on a campaign page: its photo (the chosen color's), the colors to choose from, the price and a
@@ -36,7 +37,7 @@ export function CampaignPiece({
   const [pickedId, setPickedId] = useState(startId);
   const variant = variants.find((v) => v.id === pickedId);
   const soldOut = (variant ? variant.stock : product.stock) === 0;
-  const image = variant?.image ?? product.images[0];
+  const image = thumbImage(product.images, variant);
 
   return (
     <section className="md:grid md:grid-cols-2 md:items-center md:gap-10">

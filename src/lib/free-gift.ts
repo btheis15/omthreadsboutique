@@ -1,5 +1,6 @@
 import type { CheckoutInfo, Product, ProductImage } from "./types";
 import { hasOptions, variantAvailable, variantLabel, variantPrice } from "./variants";
+import { leadImage, thumbImage } from "./photos";
 
 /** One in-stock choice of the free gift (a colour, or the product itself when it has no options). */
 export type GiftOption = { variantId?: string; name: string; image?: ProductImage; stock?: number; price: number };
@@ -15,7 +16,7 @@ export type FreeGiftOffer = {
   options: GiftOption[];
 };
 
-const slim = (i?: ProductImage): ProductImage | undefined => (i ? { url: i.url, alt: i.alt, swatch: i.swatch } : undefined);
+const slim = (i?: ProductImage): ProductImage | undefined => (i ? { url: i.url, alt: i.alt, swatch: i.swatch, source: i.source } : undefined);
 
 /** Today in the shop's time zone (YYYY-MM-DD): an offer runs through the end of its last day, Chicago time. */
 const shopToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
@@ -26,10 +27,10 @@ export function giftOffer(fg: CheckoutInfo["freeGift"], products: Product[]): Fr
   const p = products.find((x) => x.id === fg.productId);
   if (!p) return null;
   const options: GiftOption[] = hasOptions(p)
-    ? p.variants!.filter(variantAvailable).map((v) => ({ variantId: v.id, name: variantLabel(v), image: slim(v.image ?? p.images[0]), stock: v.stock, price: variantPrice(p, v) }))
+    ? p.variants!.filter(variantAvailable).map((v) => ({ variantId: v.id, name: variantLabel(v), image: slim(thumbImage(p.images, v)), stock: v.stock, price: variantPrice(p, v) }))
     : p.stock === 0
       ? []
-      : [{ name: p.title, image: slim(p.images[0]), stock: p.stock, price: p.price }];
+      : [{ name: p.title, image: slim(leadImage(p.images)), stock: p.stock, price: p.price }];
   if (!options.length) return null;
   return { label: fg.label, minItems: fg.minItems, endsOn: fg.endsOn, productId: p.id, slug: p.slug, title: p.title, options };
 }

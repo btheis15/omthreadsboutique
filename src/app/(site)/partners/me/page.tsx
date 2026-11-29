@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PartnerPage } from "@/components/partners/PartnerPage";
 import type { SharePiece } from "@/components/partners/shared";
 import { getProducts, isSoldOut } from "@/lib/catalog";
+import { leadImage } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "Your seller page", robots: { index: false } };
 
@@ -12,7 +13,7 @@ export default async function PartnerMePage() {
   const pieces: SharePiece[] = (await getProducts()).map((p) => ({
     slug: p.slug,
     title: p.title,
-    image: p.images[0]?.url ? { url: p.images[0].url, alt: p.images[0].alt } : null,
+    image: leadImage(p.images)?.url ? { url: leadImage(p.images)!.url!, alt: leadImage(p.images)!.alt } : null,
     soldOut: isSoldOut(p),
   }));
   return (

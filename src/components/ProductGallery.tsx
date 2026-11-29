@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
+import { isAiImage, isRealImage, orderImages } from "@/lib/photos";
 import type { ProductImage as Img } from "@/lib/types";
 import { SELECT_VARIANT_EVENT, SHOW_IMAGE_EVENT } from "@/lib/variants";
 import { CloseIcon } from "./icons";
@@ -50,7 +51,8 @@ export function ProductGallery({
   // Photos work the same way: one made for a color shows only while that color is picked. If that would leave none, show them all.
   const images = useMemo(() => {
     const some = allImages.filter((img) => !img.color || picked.includes(img.color));
-    return some.length ? some : allImages;
+    // Real photos always come first; AI pictures follow, labeled.
+    return orderImages(some.length ? some : allImages, picked);
   }, [allImages, picked]);
   const imagesKey = images.map((img) => img.url ?? "").join("|");
   // The photo an option asked for may only appear once the color's filter has applied, so it is kept briefly.
@@ -80,7 +82,12 @@ export function ProductGallery({
 
   // Picking an option (e.g. a colour) with its own photo shows that photo.
   const showImage = (url: string | null | undefined) => {
-    const i = images.findIndex((img) => img.url === url);
+    let i = images.findIndex((img) => img.url === url);
+    // An option's picture that is AI-made: when real photos exist the gallery opens on the first real one instead (the AI one stays a swipe away).
+    if (i >= 0 && isAiImage(images[i])) {
+      const real = images.findIndex(isRealImage);
+      if (real >= 0) i = real;
+    }
     const el = track.current;
     if (i < 0 || !el) return false;
     // Looking at the videos: go back to the photos, then to that photo.
@@ -182,6 +189,7 @@ export function ProductGallery({
                   >
                     <ProductImage image={s.image} preload={i === 0} sizes="(min-width: 768px) 50vw, 100vw" className="max-md:!object-contain" />
                   </button>
+                  {isAiImage(s.image) && <AiBadge image={s.image} className="absolute bottom-3 left-3" />}
                   {s.image.live && <LiveMotion src={s.image.live} className="pointer-events-none [&_button]:pointer-events-auto" />}
                 </>
               );
@@ -240,6 +248,11 @@ export function ProductGallery({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={s.poster} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
               )}
+              {s.kind === "image" && isAiImage(s.image) && (
+                <span className="absolute bottom-1 left-1 grid size-5 place-items-center rounded-full bg-ink/70 text-[0.7rem] leading-none text-ivory" aria-label="AI picture" role="img">
+                  ✦
+                </span>
+              )}
               {s.kind === "video" && (
                 <span className="absolute inset-0 grid place-items-center bg-ink/30 text-lg text-ivory" aria-hidden="true">
                   ▶
@@ -270,6 +283,7 @@ export function ProductGallery({
                 className="animate-rise relative h-full w-full shrink-0 snap-center"
               >
                 <ProductImage image={s.image} sizes="100vw" className="!object-contain" />
+                {isAiImage(s.image) && <AiBadge image={s.image} className="absolute top-4 left-4" />}
               </div>
             ))}
           </div>
@@ -279,5 +293,19 @@ export function ProductGallery({
         </div>
       )}
     </div>
+  );
+}
+
+
+/** The label on every AI picture: calm, readable, in a corner so the piece stays clear. */
+function AiBadge({ image, className = "" }: { image: Img; className?: string }) {
+  return (
+    <span
+      className={`pointer-events-none rounded-full bg-ink/80 px-3 py-1 text-[0.8125rem] leading-tight font-medium text-ivory shadow backdrop-blur-sm ${className}`}
+      data-testid="ai-badge"
+      title={image.source === "ai_edited" ? "A real photo of this piece, edited with AI" : "AI-generated image, not a photo of this exact piece"}
+    >
+      ✦ {image.source === "ai_edited" ? "AI Edited" : "AI Generated"}
+    </span>
   );
 }
