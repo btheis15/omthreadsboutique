@@ -17,7 +17,9 @@ const K = {
   emailAddr: "omt_chat_emailaddr",
   name: "omt_chat_name",
   cache: "omt_chat_cache",
+  last: "omt_chat_last",
 };
+const ONE_DAY = 24 * 3600 * 1000;
 const SEVEN_DAYS = 7 * 24 * 3600 * 1000;
 const THIRTY_DAYS = 30 * 24 * 3600 * 1000;
 const DEFAULT_GREETING = "Hi! I'm Brian. Questions about a shawl, sizes or shipping? Ask me here.";
@@ -45,6 +47,24 @@ const uuid = () =>
         const r = (Math.random() * 16) | 0;
         return (c === "x" ? r : (r & 3) | 8).toString(16);
       });
+/** True when there is a saved chat but nothing was sent or received for 24 hours. No saved time (an older visit) counts as fresh. */
+function chatIsStale() {
+  if (!read(K.conv)) return false;
+  const last = Number(read(K.last));
+  if (!last) {
+    write(K.last, String(Date.now()));
+    return false;
+  }
+  return Date.now() - last > ONE_DAY;
+}
+
+/** Forgets the chat on this device (the invite key stays so the invite doesn't pop again) and returns a new visitor id. */
+function wipeChat() {
+  [K.conv, K.cache, K.seen, K.name, K.email, K.emailAddr, K.last].forEach((k) => write(k, ""));
+  const v = uuid();
+  write(K.visitor, v);
+  return v;
+}
 const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
 async function api(path: string, body?: unknown) {
@@ -150,6 +170,7 @@ export function ChatWidget() {
   const [typingTick, setTypingTick] = useState(0);
   const [seenUpTo, setSeenUpTo] = useState(0);
   const [newBelow, setNewBelow] = useState(0);
+  const [confirmEnd, setConfirmEnd] = useState(false);
 
   const visitorRef = useRef("");
   const convRef = useRef("");
@@ -172,6 +193,7 @@ export function ChatWidget() {
 
   // Load saved ids, the saved name and email, and the saved conversation once.
   useEffect(() => {
+    if (chatIsStale()) wipeChat();
     let v = read(K.visitor);
     if (!v) {
       v = uuid();
@@ -203,6 +225,34 @@ export function ChatWidget() {
     if (!ready || !convId) return;
     write(K.cache, JSON.stringify({ conv: convId, at: Date.now(), seenUpTo, msgs: msgs.slice(-80) }));
   }, [ready, convId, msgs, seenUpTo]);
+
+  // Starts over as if the shopper never chatted: used when the chat goes 24 hours quiet and when the shopper ends it.
+  const resetSession = useCallback(() => {
+    visitorRef.current = wipeChat();
+    convRef.current = "";
+    lastIdRef.current = 0;
+    setConvId("");
+    setMsgs([]);
+    setSeenMark(0);
+    setSeenUpTo(0);
+    setHasEmail(false);
+    setEmail("");
+    setName("");
+    setAskName(true);
+    setClosed(false);
+    setEmailDone(false);
+    setOwnerTyping(false);
+    setNewBelow(0);
+    setText("");
+    setError("");
+    setConfirmEnd(false);
+  }, []);
+
+  function endChat() {
+    // Tell the shop (best effort: an older server or a failure changes nothing for the shopper), then start fresh here.
+    if (convRef.current) void api("/api/chat/end", { visitorId: visitorRef.current, conversationId: convRef.current });
+    resetSession();
+  }
 
   const markSeen = useCallback(() => {
     write(K.seen, String(lastIdRef.current));
@@ -260,6 +310,7 @@ export function ChatWidget() {
       return;
     }
     const list = Array.isArray(r.data.messages) ? (r.data.messages as unknown[]).map(normalizeMsg).filter((m): m is Msg => !!m) : [];
+    if (list.some((m) => m.id > lastIdRef.current)) write(K.last, String(Date.now()));
     addMessages(list);
     applyStatus(r.data);
     setClosed(Boolean(r.data.closed));
@@ -341,6 +392,8 @@ export function ChatWidget() {
   }, []);
 
   const openPanel = () => {
+    if (chatIsStale()) resetSession();
+    setConfirmEnd(false);
     setInvitePath("");
     forceBottomRef.current = true;
     pinnedRef.current = true;
@@ -531,6 +584,7 @@ export function ChatWidget() {
     if (r.unavailable) return setUnavailable(true);
     if (!r.ok) return setError(typeof r.data.error === "string" ? r.data.error : "That didn't send. Please try again.");
     setUnavailable(false);
+    write(K.last, String(Date.now()));
     const id = r.data.conversationId;
     if (id !== undefined && id !== null) {
       convRef.current = String(id);
@@ -646,18 +700,39 @@ export function ChatWidget() {
                 B
               </span>
               <div className="min-w-0">
-                <p className="font-display text-lg leading-tight">Brian from Om Threads</p>
-                <p className="flex items-start gap-2 text-base leading-tight text-ivory/85">
+                <p className="truncate font-display text-base leading-tight sm:text-lg">Brian from Om Threads</p>
+                <p className="flex items-start gap-2 text-sm leading-tight text-ivory/85 sm:text-base">
                   <span aria-hidden="true" className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${ownerOnline && !unavailable ? "bg-green-400" : "bg-ivory/40"}`} />
                   <span className="leading-snug">{unavailable ? "Chat is resting" : header}</span>
                 </p>
                 {!unavailable && !ownerOnline && statusKnown && <p className="pt-0.5 text-base leading-snug text-ivory/85">Leave a message and Brian replies by email</p>}
               </div>
             </div>
-            <button type="button" onClick={closePanel} aria-label="Close chat" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-3xl hover:bg-ivory/15">
-              <span aria-hidden="true">×</span>
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {convId && !confirmEnd && (
+                <button type="button" onClick={() => setConfirmEnd(true)} className="flex h-11 items-center whitespace-nowrap rounded-full px-2 text-sm underline underline-offset-4 hover:bg-ivory/15 sm:px-3 sm:text-base">
+                  End chat
+                </button>
+              )}
+              <button type="button" onClick={closePanel} aria-label="Close chat" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-3xl hover:bg-ivory/15">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
           </div>
+
+          {convId && confirmEnd && (
+            <div role="alertdialog" aria-label="End this chat?" className="shrink-0 space-y-3 border-b border-line bg-sand px-4 py-3">
+              <p className="text-base leading-snug">End this chat? Your messages here will be cleared and the next chat starts fresh.</p>
+              <div className="flex gap-2">
+                <button type="button" onClick={endChat} className="btn btn-primary min-h-11 flex-1">
+                  End chat
+                </button>
+                <button type="button" onClick={() => setConfirmEnd(false)} className="min-h-11 flex-1 rounded-full border border-ink px-4 text-base font-medium">
+                  Keep chatting
+                </button>
+              </div>
+            </div>
+          )}
 
           {unavailable ? (
             <div className="flex min-h-0 flex-1 flex-col justify-center gap-4 overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[1.0625rem]">
