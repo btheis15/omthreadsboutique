@@ -31,7 +31,7 @@ const addToCart = (product: Product, variant?: ProductVariant) =>
  * is the main action and "Add to cart" lets shoppers build a wishlist-style
  * cart that hands off to Etsy at checkout.
  */
-export function AddToCart({ product, variant, onSiteCheckout }: Props) {
+export function AddToCart({ product, variant, onSiteCheckout, besideWallet = false }: Props & { besideWallet?: boolean }) {
   const soldOut = (variant ? variant.stock : product.stock) === 0;
   const add = () => addToCart(product, variant);
 
@@ -65,7 +65,7 @@ export function AddToCart({ product, variant, onSiteCheckout }: Props) {
   return (
     <div className="space-y-3">
       {onSiteCheckout ? (
-        <button type="button" className="btn btn-primary w-full" onClick={add}>
+        <button type="button" className={`btn w-full ${besideWallet ? "btn-outline border-2" : "btn-primary"}`} onClick={add}>
           Add to cart
         </button>
       ) : (
