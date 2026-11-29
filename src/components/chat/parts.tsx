@@ -42,7 +42,7 @@ export function ProductCard({ product, onOpen }: { product: ChatProduct; onOpen:
       onClick={onOpen}
       className="block w-[16.5rem] max-w-[85%] overflow-hidden rounded-[1.25rem] border border-line bg-white text-ink shadow-sm transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
     >
-      <div className="aspect-[4/3] w-full bg-sand">
+      <div className="aspect-[3/2] w-full bg-sand">
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image.url} alt={image.alt} loading="lazy" className="h-full w-full object-cover" />

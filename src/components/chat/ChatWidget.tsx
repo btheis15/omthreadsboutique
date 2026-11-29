@@ -517,7 +517,7 @@ export function ChatWidget() {
             type="button"
             onClick={openPanel}
             aria-label={unreadCount ? `Chat with Brian, ${unreadCount} new ${unreadCount === 1 ? "message" : "messages"}` : "Chat with Brian"}
-            className="relative flex h-14 items-center gap-2 rounded-full bg-ink px-5 text-base font-medium text-ivory shadow-lg transition-colors hover:bg-accent md:h-16"
+            className="relative flex h-14 items-center gap-2 rounded-full bg-ink px-5 text-base font-medium text-ivory shadow-lg ring-1 ring-ivory/40 transition-colors hover:bg-accent md:h-16"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
@@ -550,9 +550,9 @@ export function ChatWidget() {
               </span>
               <div className="min-w-0">
                 <p className="font-display text-lg leading-tight">Brian from Om Threads</p>
-                <p className="flex items-center gap-2 text-base leading-tight text-ivory/85">
-                  <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${ownerOnline && !unavailable ? "bg-green-400" : "bg-ivory/40"}`} />
-                  <span className="truncate">{unavailable ? "Chat is resting" : header}</span>
+                <p className="flex items-start gap-2 text-base leading-tight text-ivory/85">
+                  <span aria-hidden="true" className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${ownerOnline && !unavailable ? "bg-green-400" : "bg-ivory/40"}`} />
+                  <span className="leading-snug">{unavailable ? "Chat is resting" : header}</span>
                 </p>
               </div>
             </div>
