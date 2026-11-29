@@ -303,9 +303,9 @@ function AiBadge({ image, className = "" }: { image: Img; className?: string }) 
     <span
       className={`pointer-events-none rounded-full bg-ink/80 px-3 py-1 text-[0.8125rem] leading-tight font-medium text-ivory shadow backdrop-blur-sm ${className}`}
       data-testid="ai-badge"
-      title={image.source === "ai_edited" ? "A real photo of this piece, edited with AI" : "AI-generated styling idea, not a photo of this exact piece"}
+      title={image.source === "ai_edited" ? "A real photo of this piece, edited with AI" : "AI-generated image, not a photo of this exact piece"}
     >
-      ✦ {image.source === "ai_edited" ? "AI-edited photo" : "AI styling idea"}
+      ✦ {image.source === "ai_edited" ? "AI Edited" : "AI Generated"}
     </span>
   );
 }
