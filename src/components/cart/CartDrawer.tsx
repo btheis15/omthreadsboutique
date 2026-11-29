@@ -17,11 +17,11 @@ import { cart, useCart } from "./store";
 export function CartDrawer({ freeShippingThreshold, text, freeGift = null, express = null }: { freeShippingThreshold: number; text?: Record<string, string>; freeGift?: FreeGiftOffer | null; express?: ProductExpress | null }) {
   const t = makeT(text);
   const { items, open, subtotal, count, gift } = useCart();
-  // Apple Pay / Google Pay for the whole bag, beside Checkout. Only while the drawer is open (Stripe.js loads then),
-  // and not while a free gift is due but not picked yet, so nobody pays without the pouch they were promised.
+  // Apple Pay / Google Pay for the whole bag, beside Checkout, only while the drawer is open (Stripe.js loads then).
+  // The free gift is optional: it rides along when a color is picked, and never holds the button back.
   const [wallet, setWallet] = useState(false);
   const giftDue = Boolean(freeGift && count >= freeGift.minItems);
-  const expressShown = Boolean(express && open && items.length > 0 && (!giftDue || gift));
+  const expressShown = Boolean(express && open && items.length > 0);
   const expressLines = [...items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty })), ...(giftDue && gift ? [giftLine(gift)] : [])];
   const expressCents = items.reduce((n, i) => n + Math.round(i.price * 100) * i.qty, 0);
 
