@@ -11,6 +11,7 @@ import { contactHref, site } from "@/lib/site";
 import { cart, useCart } from "./cart/store";
 import { ArrowIcon, BagIcon, CloseIcon, MenuIcon, SearchIcon } from "./icons";
 import { Mandala, Paisley } from "./ornaments";
+import { SearchSuggestions, suggestionId, useSuggestions } from "./SearchSuggestions";
 
 /** `crafts`: the crafts the shop carries, for "Shop by craft". */
 export function Header({
@@ -38,6 +39,9 @@ export function Header({
   const pathname = usePathname();
   const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
+  const [searchText, setSearchText] = useState("");
+  const [active, setActive] = useState(-1);
+  const suggest = useSuggestions(searchText);
 
   // Close overlays on navigation.
   const [lastPath, setLastPath] = useState(pathname);
@@ -229,6 +233,9 @@ export function Header({
             className="container-page pb-4"
             onSubmit={(e) => {
               e.preventDefault();
+              // Enter on a highlighted suggestion opens it; otherwise the full results page.
+              const picked = suggest.results[active];
+              if (picked) return router.push(`/product/${picked.slug}`);
               const q = new FormData(e.currentTarget)
                 .get("q")
                 ?.toString()
@@ -245,8 +252,36 @@ export function Header({
                 placeholder="Search lohi, Kullu, pashmina…"
                 className="h-12 w-full bg-transparent text-base outline-none"
                 aria-label="Search products"
+                autoComplete="off"
+                role="combobox"
+                aria-expanded={suggest.results.length > 0}
+                aria-controls="search-suggestions"
+                aria-activedescendant={active >= 0 ? suggestionId("search-suggestions", active) : undefined}
+                onChange={(e) => {
+                  setSearchText(e.target.value);
+                  setActive(-1);
+                }}
+                onKeyDown={(e) => {
+                  const n = suggest.results.length;
+                  if (e.key === "Escape") setSearchOpen(false);
+                  else if (n && e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActive((i) => (i + 1) % n);
+                  } else if (n && e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActive((i) => (i <= 0 ? n - 1 : i - 1));
+                  }
+                }}
               />
             </label>
+            <SearchSuggestions
+              id="search-suggestions"
+              q={suggest.q}
+              results={suggest.results}
+              ready={suggest.ready}
+              active={active}
+              onHover={setActive}
+            />
           </form>
         )}
       </header>
