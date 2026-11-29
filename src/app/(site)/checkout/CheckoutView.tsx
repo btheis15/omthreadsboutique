@@ -1341,7 +1341,7 @@ export function CheckoutView({
 
       {/* Phone: Back / Next (Pay on the last step) fixed at the bottom of every step. */}
       {checkout && place && rate && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+        <div data-sticky-buy="shown" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
           {step === 3 && returnsLine && !paypalOrder && <p className="mb-2 text-center text-xs text-muted">{returnsLine}</p>}
           {step === 2 && nextBlocked && <p className="mb-2 text-center text-xs text-muted">{quoteBusy ? t("shipFinding") : t("shipPickFirst")}</p>}
           {Object.keys(fieldErrors).length > 0 && step === 1 && <p role="alert" className="mb-2 text-center text-xs text-sale">Please fix the highlighted fields.</p>}

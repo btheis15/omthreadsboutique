@@ -86,21 +86,34 @@ export function ChatWidget() {
   const [stickyBuyHeight, setStickyBuyHeight] = useState(0);
   const [buyInView, setBuyInView] = useState(false);
   useEffect(() => {
-    const bar = document.querySelector<HTMLElement>("[data-sticky-buy]");
+    // A bar can appear after the page loads (checkout's Back / Next waits for the shipping quote), so keep looking for it.
+    let bar: HTMLElement | null = null;
+    let barWatchers: { disconnect(): void }[] = [];
     const buy = document.getElementById("buy-buttons");
-    const measure = () => setStickyBuyHeight(bar && bar.dataset.stickyBuy === "shown" ? bar.offsetHeight : 0);
+    const measure = () => setStickyBuyHeight(bar && bar.isConnected && bar.dataset.stickyBuy === "shown" ? bar.offsetHeight : 0);
+    const bind = () => {
+      const next = document.querySelector<HTMLElement>("[data-sticky-buy]");
+      if (next === bar) return;
+      barWatchers.forEach((w) => w.disconnect());
+      barWatchers = [];
+      bar = next;
+      if (bar) {
+        const mo = new MutationObserver(measure);
+        mo.observe(bar, { attributes: true, attributeFilter: ["data-sticky-buy"] });
+        const ro = new ResizeObserver(measure);
+        ro.observe(bar);
+        barWatchers.push(mo, ro);
+      }
+      measure();
+    };
+    bind();
     const first = requestAnimationFrame(() => {
       measure();
       if (!buy) setBuyInView(false);
     });
-    const watchers: { disconnect(): void }[] = [];
-    if (bar) {
-      const mo = new MutationObserver(measure);
-      mo.observe(bar, { attributes: true, attributeFilter: ["data-sticky-buy"] });
-      const ro = new ResizeObserver(measure);
-      ro.observe(bar);
-      watchers.push(mo, ro);
-    }
+    const pageWatch = new MutationObserver(bind);
+    pageWatch.observe(document.body, { childList: true, subtree: true });
+    const watchers: { disconnect(): void }[] = [pageWatch, { disconnect: () => barWatchers.forEach((w) => w.disconnect()) }];
     if (buy) {
       const io = new IntersectionObserver(([e]) => setBuyInView(e.isIntersecting), { threshold: 0 });
       io.observe(buy);

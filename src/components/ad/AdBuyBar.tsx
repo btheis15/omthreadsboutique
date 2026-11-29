@@ -19,7 +19,7 @@ export function AdBuyBar({ product, variant, coupon }: { product: Product; varia
   }, []);
   if ((variant ? variant.stock : product.stock) === 0) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-ivory/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+    <div data-sticky-buy="shown" className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-ivory/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
       <Price price={variantPrice(product, variant)} compareAt={variantCompareAt(product, variant)} className="shrink-0 text-lg font-medium" />
       <Link href={buyNowHref(product, variant, coupon)} prefetch={false} className="btn btn-primary min-w-0 flex-1">
         Buy now
