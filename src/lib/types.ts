@@ -8,7 +8,8 @@ export type TypeItem = { value: string; label: string; plural: string; slug: str
 export type ColorItem = { value: string; label: string; hex: string };
 export type MaterialItem = { value: string; label: string };
 export type CraftItem = { value: string; label: string; hindi: string; region: string; summary: string; story: string };
-export type Lists = { types: TypeItem[]; colors: ColorItem[]; materials: MaterialItem[]; crafts: CraftItem[] };
+export type StyleItem = { value: string; label: string };
+export type Lists = { types: TypeItem[]; colors: ColorItem[]; materials: MaterialItem[]; crafts: CraftItem[]; styles: StyleItem[] };
 
 export type SwatchPattern = "weave" | "stripe" | "paisley" | "plain" | "jaali" | "bandhani" | "block";
 
@@ -69,6 +70,10 @@ export type Product = {
   material?: string;
   /** Craft value, see the crafts list in src/lib/lists.ts */
   craft?: string;
+  /** 0-2 values from lists.styles (feed product.styles). */
+  styles?: string[];
+  /** 1 light layer, 2 everyday warm, 3 extra warm (feed product.warmth). */
+  warmth?: 1 | 2 | 3;
   /** Where it was made, e.g. "Srinagar, Kashmir" */
   origin?: string;
   /** Optional short video (Sanity file URL) shown in the gallery */

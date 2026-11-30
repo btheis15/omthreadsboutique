@@ -13,7 +13,13 @@ export function ArtisanCard({ craft, origin, craftTitle }: { craft?: Craft; orig
   return (
     <Link href={`/crafts#${craft.value}`} className={`${box} transition hover:border-zari`}>
       <span>
-        <span className="block font-medium">{place ? `Made in ${place} · ${craft.label}` : craftTitle}</span>
+        <span className="block font-medium">{place ? `Made in ${place} · ${craft.label}` : craftTitle}
+          {craft.hindi && (
+            <span lang="hi" className="font-deva ml-2 text-[0.8em] font-normal text-muted">
+              {craft.hindi}
+            </span>
+          )}
+        </span>
         <span className="block text-sm text-muted">{craft.summary}</span>
       </span>
     </Link>

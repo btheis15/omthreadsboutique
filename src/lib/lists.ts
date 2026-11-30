@@ -1,7 +1,7 @@
 import { crafts as defaultCrafts } from "./crafts";
 import { categories as defaultCategories, colors as defaultColors, materials as defaultMaterials } from "./site";
 import type { Craft } from "./crafts";
-import type { CraftItem, Lists, Product, TypeItem } from "./types";
+import type { CraftItem, Lists, Product, StyleItem, TypeItem } from "./types";
 
 /**
  * The admin's editable lists (feed `lists`) come in as JSON; this makes each one safe to use. A list that is
@@ -28,6 +28,15 @@ export const fallbackLists: Lists = {
   colors: defaultColors,
   materials: defaultMaterials,
   crafts: defaultCrafts,
+  styles: [
+    { value: "paisley", label: "Paisley" },
+    { value: "floral", label: "Floral & leaf" },
+    { value: "solid", label: "Solid color" },
+    { value: "check", label: "Checks & plaids" },
+    { value: "stripe", label: "Stripes" },
+    { value: "border", label: "Decorative border" },
+    { value: "embroidered", label: "Embroidered" },
+  ],
 };
 
 /** English plural: Pouch → Pouches, Body → Bodies, Shawl → Shawls. Matches the admin's rule. */
@@ -47,6 +56,7 @@ export function normalizeLists(raw: unknown): Lists {
     }),
     colors: list(r.colors, fallbackLists.colors, (x, value) => ({ value, label: str(x.label, value), hex: str(x.hex, "#d8c3a5") })),
     materials: list(r.materials, fallbackLists.materials, (x, value) => ({ value, label: str(x.label, value) })),
+    styles: list<StyleItem>(r.styles, fallbackLists.styles, (x, value) => ({ value, label: str(x.label, value) })),
     crafts: list<CraftItem>(r.crafts, fallbackLists.crafts, (x, value) => ({
       value,
       label: str(x.label, value),

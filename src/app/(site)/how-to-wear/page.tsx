@@ -55,6 +55,12 @@ export default function HowToWearPage() {
       ))}
       <p className="mt-4">A &quot;scarf&quot; is simply the smallest of the family. If you can wear it around your neck, you can call it a scarf.</p>
 
+      <h2 className={h2}>How warm is it?</h2>
+      <p className="mt-4">Fabric, weight and size decide how warm a piece feels. We rate each one on three levels.</p>
+      <p className="mt-4"><strong>Light layer: about as warm as a light cardigan.</strong> Fine wool and pashmina-blend stoles are usually light layers. Good for cool rooms and mild days.</p>
+      <p className="mt-4"><strong>Everyday warm: like your favorite sweater.</strong> Most wool shawls are everyday warm. Good for chilly days and evenings out.</p>
+      <p className="mt-4"><strong>Extra warm: like a cozy winter blanket.</strong> Big blanket shawls and yak wool are extra warm. Good for cold days and cozy nights.</p>
+
       <h2 className={h2}>8 easy ways to wear one</h2>
       <p className="mt-4">None of these take any fuss. Put it on, check the mirror once, and go.</p>
       <ol className="mt-6 space-y-4">

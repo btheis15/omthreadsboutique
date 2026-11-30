@@ -13,7 +13,7 @@ import { ArrowIcon, BagIcon, CloseIcon, MenuIcon, SearchIcon } from "./icons";
 import { Mandala, Paisley } from "./ornaments";
 import { SearchSuggestions, suggestionId, useSuggestions } from "./SearchSuggestions";
 
-/** `crafts`: the crafts the shop carries, for "Shop by craft". */
+/** `crafts`: the crafts the shop carries, for "Shop by tradition". */
 export function Header({
   crafts,
   categories,
@@ -147,7 +147,7 @@ export function Header({
                         </ul>
                       </div>
                       <div>
-                        <p className="eyebrow mb-4">Shop by craft</p>
+                        <p className="eyebrow mb-4">Shop by tradition</p>
                         <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
                           {crafts.map((c) => (
                             <li key={c.value}>

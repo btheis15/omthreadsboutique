@@ -2,7 +2,9 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import type { ColorItem, MaterialItem } from "@/lib/types";
+import { WARMTH, type Warmth } from "@/lib/warmth";
+import { WarmthMarks } from "./WarmthMeter";
+import type { ColorItem, MaterialItem, StyleItem } from "@/lib/types";
 import { CloseIcon, FilterIcon } from "./icons";
 
 const sorts = [
@@ -19,9 +21,11 @@ type Props = {
   availableColors: string[];
   availableMaterials: string[];
   availableCrafts: string[];
+  availableStyles?: string[];
+  availableWarmth?: number[];
   resultCount: number;
   /** Option lists from the admin (colours, materials, crafts), in display order. */
-  lists: { colors: ColorItem[]; materials: MaterialItem[]; crafts: { value: string; label: string; hindi?: string }[] };
+  lists: { colors: ColorItem[]; materials: MaterialItem[]; crafts: { value: string; label: string; hindi?: string }[]; styles?: StyleItem[] };
   /** "bar": top bar + drawer (phones, tablets). "sidebar": always-open panel on laptops. */
   mode?: "bar" | "sidebar";
 };
@@ -30,11 +34,13 @@ export function ShopFilters({
   availableColors,
   availableMaterials,
   availableCrafts,
+  availableStyles = [],
+  availableWarmth = [],
   resultCount,
   lists,
   mode = "bar",
 }: Props) {
-  const { colors: allColors, materials: allMaterials, crafts: allCrafts } = lists;
+  const { colors: allColors, materials: allMaterials, crafts: allCrafts, styles: allStyles = [] } = lists;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -45,6 +51,8 @@ export function ShopFilters({
   const selectedColors = list("color");
   const selectedMaterials = list("material");
   const selectedCrafts = list("craft");
+  const selectedStyle = params.get("style");
+  const selectedWarmth = params.get("warmth");
   const maxPrice = params.get("max");
   const sort = params.get("sort") ?? "featured";
   const inStock = params.get("instock") === "1";
@@ -69,7 +77,7 @@ export function ShopFilters({
   const setParam = (key: string, value: string | null) =>
     update((p) => (value === null ? p.delete(key) : p.set(key, value)));
 
-  const activeCount = selectedColors.length + selectedMaterials.length + selectedCrafts.length + (maxPrice ? 1 : 0) + (inStock ? 1 : 0);
+  const activeCount = selectedColors.length + selectedMaterials.length + selectedCrafts.length + (selectedStyle ? 1 : 0) + (selectedWarmth ? 1 : 0) + (maxPrice ? 1 : 0) + (inStock ? 1 : 0);
 
   useEffect(() => {
     if (!open) return;
@@ -106,6 +114,60 @@ export function ShopFilters({
                       style={{ background: c.hex }}
                     />
                     {c.label}
+                  </button>
+                );
+              })}
+          </div>
+        </fieldset>
+      )}
+
+      {availableWarmth.length > 0 && (
+        <fieldset>
+          <legend className="eyebrow mb-3">Warmth</legend>
+          <div className="flex flex-col gap-2">
+            {([1, 2, 3] as Warmth[])
+              .filter((w) => availableWarmth.includes(w))
+              .map((w) => {
+                const on = selectedWarmth === String(w);
+                return (
+                  <button
+                    key={w}
+                    type="button"
+                    aria-pressed={on}
+                    tabIndex={focusable ? 0 : -1}
+                    onClick={() => setParam("warmth", on ? null : String(w))}
+                    className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left ${on ? "border-ink bg-ink text-ivory" : "border-line bg-white"}`}
+                  >
+                    <WarmthMarks warmth={w} size={14} className={on ? "[&_path]:stroke-zari-light" : ""} />
+                    <span className="text-sm leading-snug">
+                      <span className="block font-medium">{WARMTH[w].label}</span>
+                      <span className={on ? "text-ivory/80" : "text-ink/75"}>{WARMTH[w].hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+        </fieldset>
+      )}
+
+      {availableStyles.length > 0 && (
+        <fieldset>
+          <legend className="eyebrow mb-3">Style</legend>
+          <div className="flex flex-wrap gap-2">
+            {allStyles
+              .filter((s) => availableStyles.includes(s.value))
+              .map((s) => {
+                const on = selectedStyle === s.value;
+                return (
+                  <button
+                    key={s.value}
+                    type="button"
+                    aria-pressed={on}
+                    tabIndex={focusable ? 0 : -1}
+                    onClick={() => setParam("style", on ? null : s.value)}
+                    className={`h-10 rounded-full border px-4 text-sm ${on ? "border-ink bg-ink text-ivory" : "border-line bg-white"}`}
+                  >
+                    {s.label}
                   </button>
                 );
               })}
@@ -212,12 +274,14 @@ export function ShopFilters({
       label: allCrafts.find((x) => x.value === c)?.label ?? c,
       clear: () => toggle("craft", c),
     })),
+    ...(selectedWarmth && WARMTH[Number(selectedWarmth) as Warmth] ? [{ label: WARMTH[Number(selectedWarmth) as Warmth].label, clear: () => setParam("warmth", null) }] : []),
+    ...(selectedStyle ? [{ label: allStyles.find((x) => x.value === selectedStyle)?.label ?? selectedStyle, clear: () => setParam("style", null) }] : []),
     ...(maxPrice ? [{ label: `Under $${maxPrice}`, clear: () => setParam("max", null) }] : []),
     ...(inStock ? [{ label: "In stock", clear: () => setParam("instock", null) }] : []),
   ];
 
   const clearFilters = () =>
-    update((p) => ["color", "material", "craft", "max", "instock"].forEach((k) => p.delete(k)));
+    update((p) => ["color", "material", "craft", "style", "warmth", "max", "instock"].forEach((k) => p.delete(k)));
 
   if (mode === "sidebar") {
     return (
@@ -281,7 +345,7 @@ export function ShopFilters({
           ))}
           <button
             type="button"
-            onClick={() => update((p) => ["q", "color", "material", "craft", "max", "instock"].forEach((k) => p.delete(k)))}
+            onClick={() => update((p) => ["q", "color", "material", "craft", "style", "warmth", "max", "instock"].forEach((k) => p.delete(k)))}
             className="h-9 shrink-0 px-2 text-sm underline underline-offset-4"
           >
             Clear all

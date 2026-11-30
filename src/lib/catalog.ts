@@ -5,12 +5,14 @@
  *   2. Sanity (NEXT_PUBLIC_SANITY_PROJECT_ID)
  *   3. the built-in sample catalog, so the site always renders.
  */
+import { readFileSync } from "node:fs";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { PortableTextBlock } from "next-sanity";
 import { sampleCollections, sampleFeatured, samplePages, samplePlaceholderReviews, sampleProducts } from "@/data/sample";
 import { client } from "@/sanity/client";
 import { carePresets } from "@/sanity/options";
 import { american } from "./american";
+import { parseWarmth } from "./warmth";
 import { craftByValue, fallbackLists, normalizeLists, typeByValue } from "./lists";
 import { defaultSettings } from "./site";
 import { makeT, newBadgeDays, normalizeMenus, type Menus, type T } from "./site-text";
@@ -85,6 +87,29 @@ export async function getLists(): Promise<Lists> {
   } catch {
     return fallbackLists;
   }
+}
+
+/**
+ * Dev-only: STYLE_WARMTH_OVERLAY=/path/to.json (slug -> { styles, warmth }) fills styles/warmth the feed lacks,
+ * so the UI can be seen before the admin ships them. A no-op when the env var is unset (production).
+ */
+let overlayCache: Record<string, { styles?: string[]; warmth?: number }> | null | undefined;
+function overlay() {
+  if (overlayCache !== undefined) return overlayCache;
+  const path = process.env.STYLE_WARMTH_OVERLAY;
+  if (!path) return (overlayCache = null);
+  try {
+    overlayCache = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    overlayCache = null;
+  }
+  return overlayCache;
+}
+function withStyleWarmth<T extends Product>(p: T): T {
+  const o = overlay()?.[p.slug];
+  const styles = Array.isArray(p.styles) ? p.styles.filter((s) => typeof s === "string").slice(0, 2) : [];
+  const warmth = parseWarmth(p.warmth) ?? (o ? parseWarmth(o.warmth) : undefined);
+  return { ...p, styles: styles.length ? styles : (o?.styles ?? []).slice(0, 2), warmth };
 }
 
 /** The owner's text overrides from the feed (empty when absent or the feed is unreachable). */
@@ -172,7 +197,7 @@ function carePresetText(preset: keyof typeof carePresets, t: T) {
 }
 
 function mapShopProduct({ carePreset, care, ...p }: ShopProduct, t: T): Product {
-  return {
+  return withStyleWarmth({
     ...p,
     // Option names in American spelling (the admin, Etsy and Meta keep theirs; see american.ts).
     options: p.options?.map(american),
@@ -182,7 +207,7 @@ function mapShopProduct({ carePreset, care, ...p }: ShopProduct, t: T): Product 
     videos: p.videos?.map((v) => (v.color ? { ...v, color: american(v.color) } : v)),
     care: carePreset === "custom" ? care : carePreset ? carePresetText(carePreset, t) : undefined,
     isNew: isNewArrival(p.publishedAt, t),
-  };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -520,6 +545,8 @@ export type ProductFilters = {
   colors?: string[];
   materials?: string[];
   crafts?: string[];
+  styles?: string[];
+  warmth?: number;
   maxPrice?: number;
   q?: string;
   sort?: SortKey;
@@ -538,6 +565,8 @@ export function filterProducts(products: Product[], f: ProductFilters, lists: Li
     if (f.colors?.length && !p.colors.some((c) => f.colors!.includes(c))) return false;
     if (f.materials?.length && (!p.material || !f.materials.includes(p.material))) return false;
     if (f.crafts?.length && (!p.craft || !f.crafts.includes(p.craft))) return false;
+    if (f.styles?.length && !p.styles?.some((s) => f.styles!.includes(s))) return false;
+    if (f.warmth && p.warmth !== f.warmth) return false;
     if (f.maxPrice && p.price > f.maxPrice) return false;
     if (f.inStockOnly && isSoldOut(p)) return false;
     if (q) {

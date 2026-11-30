@@ -15,7 +15,7 @@
     "key": "siteDescription",
     "group": "Whole site",
     "label": "Short description of the shop (also the default for search results)",
-    "default": "Soft, easy wraps for chilly restaurants, church, travel, cozy evenings at home, and gifts for someone you love. One size fits all, with easy 30-day US returns.",
+    "default": "Soft, easy shawls and stoles for chilly restaurants, travel and cozy evenings, handpicked from India's weaving regions.",
     "multiline": true
   },
   {
@@ -521,7 +521,7 @@
     "key": "homeCraftsHeading",
     "group": "Home page",
     "label": "Crafts section: heading",
-    "default": "Where our wraps come from"
+    "default": "Where our shawls come from"
   },
   {
     "key": "homeCraftsIntro",

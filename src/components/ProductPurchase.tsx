@@ -1,5 +1,6 @@
 "use client";
 
+import { WarmthMeter } from "./WarmthMeter";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { giftPhrase, type FreeGiftOffer } from "@/lib/free-gift";
 import type { Product, ProductVariant } from "@/lib/types";
@@ -71,6 +72,7 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
           </span>
         )}
       </p>
+      {product.warmth && <WarmthMeter warmth={product.warmth} className="mt-2" />}
       {product.dimensions && <p className="mt-1 text-sm text-muted">Size {product.dimensions}</p>}
       {sizeBlock}
       {shipsFromIndia(product, variant) ? <p className="mt-2 text-sm font-medium text-zari">{INDIA_PRODUCT_NOTE}</p> : usShipLine && <p className="mt-2 text-sm text-muted">{usShipLine}</p>}

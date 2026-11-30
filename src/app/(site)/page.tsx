@@ -10,6 +10,8 @@ import { BorderBand, Divider, JaaliPattern, Mandala, Paisley } from "@/component
 import { ProductCard } from "@/components/ProductCard";
 import { ProductImage } from "@/components/ProductImage";
 import { directVideoUrl, getCollections, getLists, getT, getProducts, getSettings, getTestimonials, getEtsyReviews, isSoldOut } from "@/lib/catalog";
+import { WarmthMarks } from "@/components/WarmthMeter";
+import { WARMTH, type Warmth } from "@/lib/warmth";
 import { variantAvailable } from "@/lib/variants";
 import { carriedCrafts } from "@/lib/lists";
 import { liveCheckout } from "@/lib/payments";
@@ -53,6 +55,9 @@ export default async function HomePage() {
     { key: "shawl", name: "Shawls & wraps", line: "A shawl is a wide wrap, about 40 × 80 in. It covers your shoulders and arms.", href: slugOf("shawl") ? `/shop/${slugOf("shawl")}` : "/shop", product: firstOf("shawl") },
     { key: "lohi", name: "Blanket shawls", line: "Our biggest shawls, about 45–50 × 90–100 in. Wrap up in one or use it as a throw.", href: "/shop?craft=lohi", product: lohi },
   ].filter((x) => x.product);
+
+  const warmthHave = ([1, 2, 3] as Warmth[]).filter((w) => products.some((p) => p.warmth === w));
+  const styleChips = lists.styles.filter((s) => products.some((p) => p.styles?.includes(s.value)));
 
   const hotPicks = hotSalePicks(products, settings.hotSale ?? []);
 
@@ -166,6 +171,42 @@ export default async function HomePage() {
               See 8 easy ways to wear one →
             </Link>
           </p>
+        </section>
+      )}
+
+      {(warmthHave.length > 0 || styleChips.length > 0) && (
+        <section className="container-page mt-12 space-y-8 md:mx-auto md:max-w-5xl">
+          {warmthHave.length > 0 && (
+            <div data-reveal>
+              <h2 className="text-2xl md:text-3xl">Shop by warmth</h2>
+              <ul className="no-scrollbar -mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+                {warmthHave.map((w) => (
+                  <li key={w} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto">
+                    <Link href={`/shop?warmth=${w}`} className="block h-full rounded-2xl border border-line bg-white p-4 transition-colors hover:border-ink">
+                      <span className="sr-only">{`Warmth ${w} of 3: `}</span>
+                      <WarmthMarks warmth={w} size={16} />
+                      <span className="mt-2 block text-lg font-medium">{WARMTH[w].label}</span>
+                      <span className="block text-base leading-snug text-ink/80">{WARMTH[w].hint}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {styleChips.length > 0 && (
+            <div data-reveal>
+              <h2 className="text-2xl md:text-3xl">Shop by style</h2>
+              <ul className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+                {styleChips.map((s) => (
+                  <li key={s.value} className="shrink-0">
+                    <Link href={`/shop?style=${s.value}`} className="inline-flex h-11 items-center rounded-full border border-line bg-white px-5 text-base hover:border-ink">
+                      {s.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 
@@ -326,7 +367,14 @@ export default async function HomePage() {
                   href={`/crafts#${c.value}`}
                   className="group flex h-full flex-col rounded-2xl border border-ivory/15 bg-indigo-deep/40 p-6 backdrop-blur-sm transition duration-500 hover:-translate-y-1 hover:border-zari/60 hover:bg-indigo-deep/70"
                 >
-                  <span className="font-display text-2xl">{c.label}</span>
+                  <span className="font-display text-2xl">
+                    {c.label}
+                    {c.hindi && (
+                      <span lang="hi" className="font-deva ml-2 text-[0.8em] text-ivory/60">
+                        {c.hindi}
+                      </span>
+                    )}
+                  </span>
                   <span className="mt-1 text-xs font-semibold tracking-[0.16em] text-ivory/60 uppercase">{c.region}</span>
                   <span className="mt-3 text-[0.95rem] text-ivory/80">{c.summary}</span>
                   <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm text-zari-light">
