@@ -49,9 +49,9 @@ export default async function HomePage() {
   const slugOf = (type: string) => lists.types.find((x) => x.value === type)?.slug;
   const lohi = available.find((p) => p.craft === "lohi");
   const pickTiles = [
-    { key: "stole", name: "Scarf wraps", line: "Long and narrow, from about 28 × 80 in. Wear it like a scarf or over a dress.", href: slugOf("stole") ? `/shop/${slugOf("stole")}` : "/shop", product: firstOf("stole") },
-    { key: "shawl", name: "Shawl wraps", line: "About 40 × 80 in. Covers your shoulders and arms.", href: slugOf("shawl") ? `/shop/${slugOf("shawl")}` : "/shop", product: firstOf("shawl") },
-    { key: "lohi", name: "Blanket wraps", line: "Big and cozy, about 45–50 × 90–100 in. Wrap up in it or use it as a throw.", href: "/shop?craft=lohi", product: lohi },
+    { key: "stole", name: "Stoles", line: "A stole is a long, narrow wrap, from about 28 × 80 in. Wear it like a scarf or over a dress.", href: slugOf("stole") ? `/shop/${slugOf("stole")}` : "/shop", product: firstOf("stole") },
+    { key: "shawl", name: "Shawls", line: "A shawl is a wide wrap, about 40 × 80 in. It covers your shoulders and arms.", href: slugOf("shawl") ? `/shop/${slugOf("shawl")}` : "/shop", product: firstOf("shawl") },
+    { key: "lohi", name: "Blanket shawls", line: "Our biggest shawls, about 45–50 × 90–100 in. Wrap up in one or use it as a throw.", href: "/shop?craft=lohi", product: lohi },
   ].filter((x) => x.product);
 
   const hotPicks = hotSalePicks(products, settings.hotSale ?? []);
