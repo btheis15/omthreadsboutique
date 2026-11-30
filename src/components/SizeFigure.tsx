@@ -4,7 +4,7 @@ import { SIZE_LINES, parseInches, sizeClass } from "@/lib/kind-label";
 const WOMAN = 65; // inches tall
 
 /** "What am I looking at": the piece drawn to scale beside a 5'5" woman, one plain size line, and a link to the how-to page. */
-export function SizeFigure({ dimensions, type }: { dimensions?: string; type?: string }) {
+export function SizeFigure({ dimensions, type, waysAnchor }: { dimensions?: string; type?: string; waysAnchor?: boolean }) {
   if (type === "pouch") return null;
   const size = parseInches(dimensions);
   if (!size) return null;
@@ -46,9 +46,15 @@ export function SizeFigure({ dimensions, type }: { dimensions?: string; type?: s
         <div className="min-w-0 text-[0.95rem] leading-snug text-ink/90">
           <p>{SIZE_LINES[sizeClass(w)]}</p>
           <p className="mt-1 text-sm text-muted">Drawn to scale next to a woman 5&apos;5&quot; tall.</p>
-          <Link href="/how-to-wear" className="mt-1 inline-block font-medium underline underline-offset-4">
-            8 easy ways to wear it →
-          </Link>
+          {waysAnchor ? (
+            <a href="#ways-to-wear" className="mt-1 inline-block font-medium underline underline-offset-4">
+              See ways to wear it ↓
+            </a>
+          ) : (
+            <Link href="/how-to-wear" className="mt-1 inline-block font-medium underline underline-offset-4">
+              8 easy ways to wear it →
+            </Link>
+          )}
         </div>
       </div>
     </div>

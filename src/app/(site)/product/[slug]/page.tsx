@@ -22,6 +22,8 @@ import { formatPrice, site, siteUrl } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { defaultVariant, hasOptions, priceRange, variantAvailable } from "@/lib/variants";
 import { realFirst } from "@/lib/photos";
+import { WaysToWear, type WaysEntry } from "@/components/WaysToWear";
+import waysManifest from "@/data/ways-to-wear.json";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -62,6 +64,8 @@ export default async function ProductPage({ params }: Props) {
     product.colors.length && { label: "Color", value: product.colors.map((c) => colorLabel(lists, c)).join(", ") },
   ].filter(Boolean) as { label: string; value: string }[];
 
+  const waysEntries = !isSoldOut(product) ? (((waysManifest as Record<string, WaysEntry[]>)[product.slug]) ?? []) : [];
+  const hasWays = waysEntries.length > 0;
   const woven = isWovenCraft(craft);
   // Shops near Lake Villa can skip the wait: local pickup, when the shop offers it.
   const pickup = onSiteCheckout ? checkoutInfo?.pickup : null;
@@ -147,7 +151,7 @@ export default async function ProductPage({ params }: Props) {
               <h1 className="text-[1.5rem] leading-tight md:text-5xl">{product.title}</h1>
               <EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
-              <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} afterPrice={story} sizeBlock={<SizeFigure dimensions={product.dimensions || descriptionText(product)} type={product.type} />} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
+              <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} afterPrice={story} sizeBlock={<SizeFigure waysAnchor={hasWays} dimensions={product.dimensions || descriptionText(product)} type={product.type} />} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />
@@ -205,6 +209,8 @@ export default async function ProductPage({ params }: Props) {
             </div>
           </div>
         </div>
+
+        {hasWays && <WaysToWear product={product} entries={waysEntries} />}
 
         {related.length > 0 && (
           <section className="container-page mt-20 md:px-0">
