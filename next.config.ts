@@ -17,7 +17,12 @@ const nextConfig: NextConfig = {
   // served by the Mac mini too (omthreads-admin: Checkout setup → Rewards).
   async redirects() {
     // The Pouch category's address before plurals learned "-es".
-    return [{ source: "/shop/pouchs", destination: "/shop/pouches", permanent: true }];
+    return [
+      { source: "/shop/pouchs", destination: "/shop/pouches", permanent: true },
+      // The embroidered-border shawl's address before "golden" was dropped from its name (the embroidery isn't gold).
+      { source: "/product/pure-wool-shawl-with-golden-embroidered-border", destination: "/product/wool-blend-shawl-with-embroidered-border", permanent: true },
+      { source: "/go/pure-wool-shawl-with-golden-embroidered-border", destination: "/go/wool-blend-shawl-with-embroidered-border", permanent: true },
+    ];
   },
   async rewrites() {
     return shopApiUrl
