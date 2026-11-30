@@ -1,0 +1,477 @@
+{
+ "chinar-leaf-pashmina-blend-stole": [
+  {
+   "file": "daylight-white--classic-drape",
+   "color": "daylight-white",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "daylight-white--couch-throw",
+   "color": "daylight-white",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "daylight-white--cozy-cape",
+   "color": "daylight-white",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "daylight-white--scarf-loop",
+   "color": "daylight-white",
+   "pose": "scarf-loop"
+  },
+  {
+   "file": "royal-navy-blue--belted",
+   "color": "royal-navy-blue",
+   "pose": "belted"
+  },
+  {
+   "file": "royal-navy-blue--lap-blanket",
+   "color": "royal-navy-blue",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "royal-navy-blue--over-the-shoulder",
+   "color": "royal-navy-blue",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "royal-navy-blue--scarf-for-anyone",
+   "color": "royal-navy-blue",
+   "pose": "scarf-for-anyone"
+  }
+ ],
+ "classic-british-check-woolen-lohi-shawl": [
+  {
+   "file": "one-design--classic-drape",
+   "color": "one-design",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "one-design--couch-throw",
+   "color": "one-design",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "one-design--cozy-cape",
+   "color": "one-design",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "one-design--lap-blanket",
+   "color": "one-design",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "one-design--over-the-shoulder",
+   "color": "one-design",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "one-design--wrapped-up",
+   "color": "one-design",
+   "pose": "wrapped-up"
+  }
+ ],
+ "contemporary-checkered-wool-lohi-shawl": [
+  {
+   "file": "brown--lap-blanket",
+   "color": "brown",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "brown--over-the-shoulder",
+   "color": "brown",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "maroon--classic-drape",
+   "color": "maroon",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "maroon--couch-throw",
+   "color": "maroon",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "maroon--cozy-cape",
+   "color": "maroon",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "maroon--wrapped-up",
+   "color": "maroon",
+   "pose": "wrapped-up"
+  }
+ ],
+ "daffodil-mono-tone-lohi-shawl": [
+  {
+   "file": "black--over-the-shoulder",
+   "color": "black",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "dark-brown--cozy-cape",
+   "color": "dark-brown",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "heather-white--couch-throw",
+   "color": "heather-white",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "light-brown--lap-blanket",
+   "color": "light-brown",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "white--classic-drape",
+   "color": "white",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "white--wrapped-up",
+   "color": "white",
+   "pose": "wrapped-up"
+  }
+ ],
+ "fine-wool-stole": [
+  {
+   "file": "black--classic-drape",
+   "color": "black",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "camel--scarf-for-anyone",
+   "color": "camel",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "cream--belted",
+   "color": "cream",
+   "pose": "belted"
+  },
+  {
+   "file": "sage-green--scarf-loop",
+   "color": "sage-green",
+   "pose": "scarf-loop"
+  }
+ ],
+ "floral-stole-woolen-chinar-leaf-pattern-feather-soft-texture-scarf": [
+  {
+   "file": "blue-floral--over-the-shoulder",
+   "color": "blue-floral",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "blue-floral--scarf-for-anyone",
+   "color": "blue-floral",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "pink-floral--belted",
+   "color": "pink-floral",
+   "pose": "belted"
+  },
+  {
+   "file": "pink-floral--classic-drape",
+   "color": "pink-floral",
+   "pose": "classic-drape"
+  }
+ ],
+ "hand-embroidered-kashmiri-pashmina-shawl": [
+  {
+   "file": "one-design--belted",
+   "color": "one-design",
+   "pose": "belted"
+  },
+  {
+   "file": "one-design--classic-drape",
+   "color": "one-design",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "one-design--couch-throw",
+   "color": "one-design",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "one-design--cozy-cape",
+   "color": "one-design",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "one-design--lap-blanket",
+   "color": "one-design",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "one-design--over-the-shoulder",
+   "color": "one-design",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "one-design--scarf-for-anyone",
+   "color": "one-design",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "one-design--scarf-loop",
+   "color": "one-design",
+   "pose": "scarf-loop"
+  }
+ ],
+ "handwoven-himalayan-meditation-shawl-or-blanket-trimurti-and-vedic-guna-inspired": [
+  {
+   "file": "ash-and-ember--classic-drape",
+   "color": "ash-and-ember",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "ash-and-ember--lap-blanket",
+   "color": "ash-and-ember",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "forest-green--cozy-cape",
+   "color": "forest-green",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "jet-black--belted",
+   "color": "jet-black",
+   "pose": "belted"
+  },
+  {
+   "file": "midnight-flame--scarf-for-anyone",
+   "color": "midnight-flame",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "midnight-flame--scarf-loop",
+   "color": "midnight-flame",
+   "pose": "scarf-loop"
+  },
+  {
+   "file": "rose-and-sky--couch-throw",
+   "color": "rose-and-sky",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "rose-and-sky--over-the-shoulder",
+   "color": "rose-and-sky",
+   "pose": "over-the-shoulder"
+  }
+ ],
+ "handwoven-kullu-wool-shawl-himalayan-earth-tones": [
+  {
+   "file": "black--lap-blanket",
+   "color": "black",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "camel--cozy-cape",
+   "color": "camel",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "white--classic-drape",
+   "color": "white",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "white--wrapped-up",
+   "color": "white",
+   "pose": "wrapped-up"
+  }
+ ],
+ "ikat-stole-50-50-pashmina-fine-wool": [
+  {
+   "file": "bronze--classic-drape",
+   "color": "bronze",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "bronze--scarf-for-anyone",
+   "color": "bronze",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "bronze--scarf-loop",
+   "color": "bronze",
+   "pose": "scarf-loop"
+  },
+  {
+   "file": "maroon--belted",
+   "color": "maroon",
+   "pose": "belted"
+  },
+  {
+   "file": "maroon--over-the-shoulder",
+   "color": "maroon",
+   "pose": "over-the-shoulder"
+  }
+ ],
+ "kani-embroidered-stole-fine-wool-and-tencel": [
+  {
+   "file": "one-design--belted",
+   "color": "one-design",
+   "pose": "belted"
+  },
+  {
+   "file": "one-design--classic-drape",
+   "color": "one-design",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "one-design--over-the-shoulder",
+   "color": "one-design",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "one-design--scarf-for-anyone",
+   "color": "one-design",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "one-design--scarf-loop",
+   "color": "one-design",
+   "pose": "scarf-loop"
+  }
+ ],
+ "kani-woven-shawl-multi-floral-chinar-jaal-design": [
+  {
+   "file": "blue--lap-blanket",
+   "color": "blue",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "blue--scarf-loop",
+   "color": "blue",
+   "pose": "scarf-loop"
+  },
+  {
+   "file": "orange--cozy-cape",
+   "color": "orange",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "orange--over-the-shoulder",
+   "color": "orange",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "orange--scarf-for-anyone",
+   "color": "orange",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "white--belted",
+   "color": "white",
+   "pose": "belted"
+  },
+  {
+   "file": "white--classic-drape",
+   "color": "white",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "white--couch-throw",
+   "color": "white",
+   "pose": "couch-throw"
+  }
+ ],
+ "kulu-border-khadi-shawl-authentic-himalayan-wool-blend-wrap": [
+  {
+   "file": "camel-brown--couch-throw",
+   "color": "camel-brown",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "cinnamon-brown--belted",
+   "color": "cinnamon-brown",
+   "pose": "belted"
+  },
+  {
+   "file": "heather-grey--classic-drape",
+   "color": "heather-grey",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "heather-grey--scarf-for-anyone",
+   "color": "heather-grey",
+   "pose": "scarf-for-anyone"
+  },
+  {
+   "file": "ocean-blue--lap-blanket",
+   "color": "ocean-blue",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "sage-olive--over-the-shoulder",
+   "color": "sage-olive",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "sage-white--cozy-cape",
+   "color": "sage-white",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "sunset-orange--scarf-loop",
+   "color": "sunset-orange",
+   "pose": "scarf-loop"
+  }
+ ],
+ "oswal-punjabi-lohi-shawl-soft-wool-touch": [
+  {
+   "file": "light-brown--classic-drape",
+   "color": "light-brown",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "light-brown--couch-throw",
+   "color": "light-brown",
+   "pose": "couch-throw"
+  },
+  {
+   "file": "light-brown--cozy-cape",
+   "color": "light-brown",
+   "pose": "cozy-cape"
+  },
+  {
+   "file": "light-brown--lap-blanket",
+   "color": "light-brown",
+   "pose": "lap-blanket"
+  },
+  {
+   "file": "light-brown--over-the-shoulder",
+   "color": "light-brown",
+   "pose": "over-the-shoulder"
+  },
+  {
+   "file": "light-brown--wrapped-up",
+   "color": "light-brown",
+   "pose": "wrapped-up"
+  }
+ ],
+ "reversible-shawl-pure-wool-and-tencel-paisley-kani-jaal": [
+  {
+   "file": "purple-combo--belted",
+   "color": "purple-combo",
+   "pose": "belted"
+  },
+  {
+   "file": "purple-combo--classic-drape",
+   "color": "purple-combo",
+   "pose": "classic-drape"
+  },
+  {
+   "file": "purple-combo--couch-throw",
+   "color": "purple-combo",
+   "pose": "couch-throw"
+  }
+ ]
+}

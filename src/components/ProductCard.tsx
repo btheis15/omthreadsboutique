@@ -102,16 +102,12 @@ export async function ProductCard({
         image
       )}
       <div className="mt-3 space-y-0.5 px-0.5">
-        {(kind || warm) && (
-          <p className="flex items-center justify-between gap-2 text-[0.8rem] font-medium text-zari">
-            <span className="min-w-0 truncate">{kind}</span>
-            {warm && product.warmth && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-ink/80">
-                <span className="sr-only">{`Warmth ${product.warmth} of 3: ${warm.label}`}</span>
-                <WarmthMarks warmth={product.warmth} size={10} />
-                <span aria-hidden="true" className="hidden sm:inline">{warm.label}</span>
-              </span>
-            )}
+        {kind && <p className="truncate text-[0.8rem] font-medium text-zari">{kind}</p>}
+        {warm && product.warmth && (
+          <p className="flex items-center gap-1.5 text-[0.8rem] leading-snug text-ink/80">
+            <span className="sr-only">{`Warmth ${product.warmth} of 3: ${warm.label}`}</span>
+            <WarmthMarks warmth={product.warmth} size={10} />
+            <span aria-hidden="true" className="truncate">{warm.label}</span>
           </p>
         )}
         <h3 className={`font-sans ${text} leading-snug transition-colors group-hover:text-accent`}>{product.title}</h3>

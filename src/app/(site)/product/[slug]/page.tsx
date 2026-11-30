@@ -9,11 +9,12 @@ import { ProductPurchase } from "@/components/ProductPurchase";
 import { TrackViewContent } from "@/components/TrackViewContent";
 import { SizeFigure } from "@/components/SizeFigure";
 import { ArtisanCard } from "@/components/ArtisanCard";
+import { AboutPiece, DetailsGlance } from "@/components/ProductInfo";
+import { parseInches } from "@/lib/kind-label";
 import { Stars } from "@/components/Stars";
 import { EtsyRatingLine } from "@/components/EtsyRatingLine";
 import { ProductEtsyReview } from "@/components/ProductEtsyReview";
 import { PartnerShareBar } from "@/components/partners/PartnerShareBar";
-import { RichText } from "@/components/RichText";
 import { directVideoUrl, getCheckout, getLists, getProduct, getT, getProducts, getSettings, getTestimonials, getEtsyReviews, isSoldOut, relatedProducts } from "@/lib/catalog";
 import { giftOffer } from "@/lib/free-gift";
 import { liveCheckout, productExpress } from "@/lib/payments";
@@ -22,6 +23,8 @@ import { formatPrice, site, siteUrl } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { defaultVariant, hasOptions, priceRange, variantAvailable } from "@/lib/variants";
 import { realFirst } from "@/lib/photos";
+import { WaysToWear, type WaysEntry } from "@/components/WaysToWear";
+import waysManifest from "@/data/ways-to-wear.json";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -62,23 +65,30 @@ export default async function ProductPage({ params }: Props) {
     product.colors.length && { label: "Color", value: product.colors.map((c) => colorLabel(lists, c)).join(", ") },
   ].filter(Boolean) as { label: string; value: string }[];
 
+  const waysEntries = !isSoldOut(product) ? (((waysManifest as Record<string, WaysEntry[]>)[product.slug]) ?? []) : [];
+  const hasWays = waysEntries.length > 0;
   const woven = isWovenCraft(craft);
   // Shops near Lake Villa can skip the wait: local pickup, when the shop offers it.
   const pickup = onSiteCheckout ? checkoutInfo?.pickup : null;
   // One real customer review near the price: one written about this piece if there is one, otherwise the newest.
   const about = (r: (typeof testimonials)[number]) => [product.id, product.slug.toLowerCase(), product.title.toLowerCase()].includes((r.product ?? "").trim().toLowerCase());
   const review = testimonials.find(about) ?? testimonials[0];
-  // Shown under the price for the picked colour when it has stock in the US (India-only colours get the India note instead).
-  const usShipLine = t("productTrustLine", { days: settings.returnDays, shipsWithin: settings.shipsWithin || "1–2 business days" });
+  // One reassurance line under the buy buttons. Free shipping only shows when the shop's own rule makes it free for this piece.
+  const threshold = settings.freeShippingThreshold;
+  const freeShip = threshold > 0 && threshold < 1 ? "Free US shipping" : threshold >= 1 && product.price >= threshold ? "Free US shipping" : null;
+  const reassure = { freeShip, returns: `${settings.returnDays}-day returns`, ships: `Ships in ${settings.shipsWithin || "1–2 business days"}` };
+  const dim = product.dimensions || descriptionText(product);
+  const size = parseInches(dim);
+  const sizeText = product.type === "pouch" || !size ? null : `${size.w} × ${size.l} in`;
+  const { rows: descRows, notes: descNotes, paragraphs } = splitDescription(product.description);
+  const glanceRows = descRows.length ? descRows : details;
   // The newest Etsy review written about this very piece, if any. Never made up: nothing shows without one.
   const pieceReview = etsyReviews.filter((r) => r.productSlug === product.slug && r.text.trim()).sort((a, b) => b.date.localeCompare(a.date))[0];
-  const story = (
-    <div className="mt-3 space-y-1 text-[0.95rem] leading-snug">
-      <p className="font-medium">{t(woven ? "productStoryWoven" : "productStoryMade", { origin: product.origin || "India" })}</p>
-      {pickup && <p className="text-sm text-muted">{pickup.cents === 0 ? t("productPickupFree") : t("productPickupPaid", { price: formatPrice(pickup.cents / 100) })}</p>}
+  const reviews = (
+    <div className="mt-8 space-y-2 text-[0.95rem] leading-snug">
       {pieceReview && <ProductEtsyReview review={pieceReview} />}
       {review && !pieceReview && (
-        <figure className="mt-3 rounded-lg bg-sand px-3 py-2 text-sm">
+        <figure className="rounded-lg bg-sand px-3 py-2 text-sm">
           {review.rating && <Stars rating={review.rating} className="text-base" />}
           <blockquote className="line-clamp-3 italic">“{review.quote}”</blockquote>
           <figcaption className="mt-1 text-muted">
@@ -89,12 +99,13 @@ export default async function ProductPage({ params }: Props) {
         </figure>
       )}
       <p className="text-sm">
-        <Link href={`/reviews/new?product=${encodeURIComponent(product.slug)}`} className="underline underline-offset-4">
+        <Link href={`/reviews/new?product=${encodeURIComponent(product.slug)}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
           {t("reviewsWriteLink")}
         </Link>
       </p>
     </div>
   );
+  const madeLine = t(woven ? "productStoryWoven" : "productStoryMade", { origin: product.origin || "India" });
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -139,7 +150,7 @@ export default async function ProductPage({ params }: Props) {
           />
 
           <div className="container-page pt-4 md:px-0 md:pt-0">
-            <div className="md:sticky md:top-28">
+            <div>
               <p className="eyebrow mb-1 md:mb-2">
                 {[craft?.label, category?.label].filter(Boolean).join(" · ")}
                 {product.origin && <span className="hidden text-zari md:inline"> · {product.origin}</span>}
@@ -147,42 +158,20 @@ export default async function ProductPage({ params }: Props) {
               <h1 className="text-[1.5rem] leading-tight md:text-5xl">{product.title}</h1>
               <EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
-              <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} afterPrice={story} sizeBlock={<SizeFigure dimensions={product.dimensions || descriptionText(product)} type={product.type} />} usShipLine={usShipLine} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
+              <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} sizeText={sizeText} sizeBlock={<SizeFigure waysAnchor={hasWays} dimensions={dim} type={product.type} />} reassure={reassure} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />
 
-              <ul className="mt-6 grid grid-cols-2 gap-3 text-sm text-muted">
-                <li className="flex items-center gap-2">
-                  <LeafIcon size={18} /> {t("productPromiseQuality")}
-                </li>
-                <li className="flex items-center gap-2">
-                  <ShieldIcon size={18} /> {t("productPromiseSecure")}
-                </li>
-              </ul>
-
-              <ArtisanCard craft={craft} origin={product.origin} craftTitle={craft ? t("productCraftPrefix", { craft: craft.label }) : undefined} />
+              <DetailsGlance title="Details at a glance" rows={glanceRows} notes={descNotes} />
+              <AboutPiece title="About this piece" paragraphs={paragraphs}>
+                <p className="mt-3 text-[1rem] font-medium">{madeLine}</p>
+                <ArtisanCard craft={craft} origin={product.origin} craftTitle={craft ? t("productCraftPrefix", { craft: craft.label }) : undefined} />
+              </AboutPiece>
 
               <div className="mt-8 divide-y divide-line border-y border-line">
-                {product.description && product.description.length > 0 && (
-                  <Accordion title={t("productAccDescription")} defaultOpen>
-                    <RichText value={product.description} />
-                  </Accordion>
-                )}
-                {details.length > 0 && (
-                  <Accordion title={t("productAccDetails")} defaultOpen>
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[0.95rem]">
-                      {details.map((d) => (
-                        <div key={d.label} className="contents">
-                          <dt className="text-muted">{d.label}</dt>
-                          <dd>{d.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </Accordion>
-                )}
                 {product.care && (
-                  <Accordion title={t("productAccCare")} defaultOpen>
+                  <Accordion title={t("productAccCare")}>
                     <p className="leading-relaxed">{product.care}</p>
                     <Link href="/care-guide" className="mt-2 inline-block text-sm underline underline-offset-4">
                       {t("productCareLink")}
@@ -190,6 +179,7 @@ export default async function ProductPage({ params }: Props) {
                   </Accordion>
                 )}
                 <Accordion title={t("productAccShipping")}>
+                  {pickup && <p className="mb-2 font-medium">{pickup.cents === 0 ? t("productPickupFree") : t("productPickupPaid", { price: formatPrice(pickup.cents / 100) })}</p>}
                   <p className="leading-relaxed">
                     {t("productShippingBody", { shipsWithin: settings.shipsWithin, days: settings.returnDays, finalSale: t("finalSaleNote") })}{" "}
                     <Link href="/policies/shipping" className="underline underline-offset-4">
@@ -202,9 +192,22 @@ export default async function ProductPage({ params }: Props) {
                   </p>
                 </Accordion>
               </div>
+
+              {reviews}
+
+              <ul className="mt-6 grid grid-cols-2 gap-3 text-sm text-muted">
+                <li className="flex items-center gap-2">
+                  <LeafIcon size={18} /> {t("productPromiseQuality")}
+                </li>
+                <li className="flex items-center gap-2">
+                  <ShieldIcon size={18} /> {t("productPromiseSecure")}
+                </li>
+              </ul>
             </div>
           </div>
         </div>
+
+        {hasWays && <WaysToWear product={product} entries={waysEntries} />}
 
         {related.length > 0 && (
           <section className="container-page mt-20 md:px-0">
@@ -263,4 +266,29 @@ function descriptionText(product: Product): string | undefined {
     .map((b) => (typeof b === "string" ? b : ((b as { children?: { text?: string }[] }).children ?? []).map((c) => c.text ?? "").join("")))
     .join("\n");
   return /\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?\s*(?:in|inch|inches|")/i.exec(text)?.[0];
+}
+
+/** The description as plain paragraphs, with its "Details" block (lines "Label: value") and "Please note" lines pulled out. */
+function splitDescription(desc: Product["description"]): { rows: { label: string; value: string }[]; notes: string[]; paragraphs: string[] } {
+  const parts = (desc ?? [])
+    .map((b) => (typeof b === "string" ? b : ((b as { children?: { text?: string }[] }).children ?? []).map((c) => c.text ?? "").join("")))
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const rows: { label: string; value: string }[] = [];
+  const notes: string[] = [];
+  const paragraphs: string[] = [];
+  for (const part of parts) {
+    const lines = part.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (lines[0]?.toLowerCase().replace(/:$/, "") !== "details") {
+      paragraphs.push(part);
+      continue;
+    }
+    for (const line of lines.slice(1)) {
+      const m = /^([^:]{1,40}):\s*(.+)$/.exec(line);
+      if (!m) notes.push(line);
+      else if (/^please note$/i.test(m[1])) notes.push(`${m[1]}: ${m[2]}`);
+      else rows.push({ label: m[1], value: m[2] });
+    }
+  }
+  return { rows, notes, paragraphs };
 }
