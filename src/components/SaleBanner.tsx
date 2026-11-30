@@ -9,7 +9,7 @@ export function SaleBanner({ title, text, endsOn, shipping }: { title: string; t
   const ends = endsOn
     ? new Date(`${endsOn}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
     : null;
-  const label = `${title}${text ? `: ${text}` : ""}${ends ? `. Ends ${ends}` : ""}${shipping ? `. ${shipping}` : ""}. Shop the sale`;
+  const label = `${title}${text ? `: ${text}` : ""}${ends ? `. Ends ${ends}` : ""}${shipping ? `. ${shipping}` : ""}`;
   return (
     <Link
       href="/shop"
@@ -39,9 +39,6 @@ export function SaleBanner({ title, text, endsOn, shipping }: { title: string; t
             </span>
           )}
           {shipping && <span className="text-[13px] text-ivory/85 sm:text-sm">{shipping}</span>}
-        </span>
-        <span className="hidden shrink-0 rounded-full bg-rani px-5 py-1.5 text-sm font-medium tracking-wide whitespace-nowrap text-ivory transition group-hover:bg-accent-dark md:inline">
-          Shop the sale →
         </span>
       </span>
     </Link>
