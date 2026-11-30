@@ -26,6 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     productExpress(),
   ]);
   const t = makeT(text);
+  const freeShipLine = settings.freeShippingThreshold > 0 ? (settings.freeShippingThreshold < 1 ? t("promiseFreeShippingAll") : `Free US shipping on orders $${settings.freeShippingThreshold}+`) : null;
   const crafts = carriedCrafts(lists, products).map(({ value, label }) => ({ value, label }));
   // Only types that have pieces appear in the nav and footer.
   const categories = typesWithProducts(lists, products).map(({ slug, plural, value }) => ({ slug, title: friendlyType(value, plural) }));
@@ -48,20 +49,21 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           Preview mode: showing sample products. Connect the admin to show your own (see ADMIN_GUIDE.md).
         </div>
       )}
-      {settings.saleBanner && <SaleBanner {...settings.saleBanner} />}
+      {/* During a sale the free-shipping line rides inside the sale banner: one banner, nothing cut off. */}
+      {settings.saleBanner && <SaleBanner {...settings.saleBanner} shipping={freeShipLine ?? undefined} />}
       {/* Phones: free shipping and the announcement share one strip, so the page starts higher on a small screen. */}
-      {settings.freeShippingThreshold > 0 && settings.announcement && (
+      {!settings.saleBanner && settings.freeShippingThreshold > 0 && settings.announcement && (
         <div className="truncate bg-marigold px-3 py-1.5 text-center text-[11px] font-medium tracking-wide text-ink md:hidden">
           {settings.freeShippingThreshold < 1 ? t("promiseFreeShippingAll") : `Free US shipping $${settings.freeShippingThreshold}+`} <span aria-hidden="true">·</span> {settings.announcement}
         </div>
       )}
-      {settings.freeShippingThreshold > 0 && (
+      {!settings.saleBanner && settings.freeShippingThreshold > 0 && (
         <div className={`bg-marigold px-4 py-1.5 text-center text-xs font-medium tracking-wide text-ink md:text-sm ${settings.announcement ? "max-md:hidden" : ""}`}>
           {settings.freeShippingThreshold < 1 ? t("promiseFreeShippingAll") : `Free US shipping on orders $${settings.freeShippingThreshold}+`}
         </div>
       )}
       {settings.announcement && (
-        <div className={`bg-indigo-deep px-4 py-2 text-center text-xs tracking-wide text-ivory/90 md:text-sm ${settings.freeShippingThreshold > 0 ? "max-md:hidden" : ""}`}>
+        <div className={`bg-indigo-deep px-4 py-2 text-center text-xs tracking-wide text-ivory/90 md:text-sm ${settings.freeShippingThreshold > 0 || settings.saleBanner ? "max-md:hidden" : ""}`}>
           <span className="font-deva mr-2 text-zari-light">ॐ</span>
           {settings.announcement}
         </div>
