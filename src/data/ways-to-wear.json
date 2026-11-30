@@ -154,11 +154,6 @@
    "pose": "belted"
   },
   {
-   "file": "red--over-the-shoulder",
-   "color": "red",
-   "pose": "over-the-shoulder"
-  },
-  {
    "file": "sage-green--scarf-loop",
    "color": "sage-green",
    "pose": "scarf-loop"
@@ -174,11 +169,6 @@
    "file": "blue-floral--scarf-for-anyone",
    "color": "blue-floral",
    "pose": "scarf-for-anyone"
-  },
-  {
-   "file": "peach-floral--scarf-loop",
-   "color": "peach-floral",
-   "pose": "scarf-loop"
   },
   {
    "file": "pink-floral--belted",
@@ -285,16 +275,6 @@
    "file": "camel--cozy-cape",
    "color": "camel",
    "pose": "cozy-cape"
-  },
-  {
-   "file": "charcoal--over-the-shoulder",
-   "color": "charcoal",
-   "pose": "over-the-shoulder"
-  },
-  {
-   "file": "gray--couch-throw",
-   "color": "gray",
-   "pose": "couch-throw"
   },
   {
    "file": "white--classic-drape",
@@ -445,38 +425,6 @@
    "pose": "scarf-loop"
   }
  ],
- "mens-check-pashmina-wool-shawl": [
-  {
-   "file": "black--classic-drape",
-   "color": "black",
-   "pose": "classic-drape"
-  },
-  {
-   "file": "black--couch-throw",
-   "color": "black",
-   "pose": "couch-throw"
-  },
-  {
-   "file": "black--cozy-cape",
-   "color": "black",
-   "pose": "cozy-cape"
-  },
-  {
-   "file": "black--lap-blanket",
-   "color": "black",
-   "pose": "lap-blanket"
-  },
-  {
-   "file": "black--over-the-shoulder",
-   "color": "black",
-   "pose": "over-the-shoulder"
-  },
-  {
-   "file": "black--wrapped-up",
-   "color": "black",
-   "pose": "wrapped-up"
-  }
- ],
  "oswal-punjabi-lohi-shawl-soft-wool-touch": [
   {
    "file": "light-brown--classic-drape",
@@ -509,74 +457,7 @@
    "pose": "wrapped-up"
   }
  ],
- "pure-wool-shawl-with-golden-embroidered-border": [
-  {
-   "file": "one-design--belted",
-   "color": "one-design",
-   "pose": "belted"
-  },
-  {
-   "file": "one-design--classic-drape",
-   "color": "one-design",
-   "pose": "classic-drape"
-  },
-  {
-   "file": "one-design--couch-throw",
-   "color": "one-design",
-   "pose": "couch-throw"
-  },
-  {
-   "file": "one-design--cozy-cape",
-   "color": "one-design",
-   "pose": "cozy-cape"
-  },
-  {
-   "file": "one-design--lap-blanket",
-   "color": "one-design",
-   "pose": "lap-blanket"
-  },
-  {
-   "file": "one-design--over-the-shoulder",
-   "color": "one-design",
-   "pose": "over-the-shoulder"
-  },
-  {
-   "file": "one-design--scarf-for-anyone",
-   "color": "one-design",
-   "pose": "scarf-for-anyone"
-  },
-  {
-   "file": "one-design--scarf-loop",
-   "color": "one-design",
-   "pose": "scarf-loop"
-  }
- ],
  "reversible-shawl-pure-wool-and-tencel-paisley-kani-jaal": [
-  {
-   "file": "green-combo--lap-blanket",
-   "color": "green-combo",
-   "pose": "lap-blanket"
-  },
-  {
-   "file": "green-combo--scarf-loop",
-   "color": "green-combo",
-   "pose": "scarf-loop"
-  },
-  {
-   "file": "orange-combo--cozy-cape",
-   "color": "orange-combo",
-   "pose": "cozy-cape"
-  },
-  {
-   "file": "orange-combo--over-the-shoulder",
-   "color": "orange-combo",
-   "pose": "over-the-shoulder"
-  },
-  {
-   "file": "orange-combo--scarf-for-anyone",
-   "color": "orange-combo",
-   "pose": "scarf-for-anyone"
-  },
   {
    "file": "purple-combo--belted",
    "color": "purple-combo",
