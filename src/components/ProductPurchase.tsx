@@ -1,5 +1,6 @@
 "use client";
 
+import { WarmthMeter } from "./WarmthMeter";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { giftPhrase, type FreeGiftOffer } from "@/lib/free-gift";
 import type { Product, ProductVariant } from "@/lib/types";
@@ -17,7 +18,7 @@ import { ProductExpressBuy } from "./ProductExpressBuy";
  */
 const noSubscribe = () => () => {};
 
-export function ProductPurchase({ product, onSiteCheckout, express = null, giftOffer = null, afterPrice = null, usShipLine = null, afterBuy = null }: { afterBuy?: React.ReactNode; afterPrice?: React.ReactNode; usShipLine?: string | null; product: Product; onSiteCheckout: boolean; express?: ProductExpress | null; giftOffer?: FreeGiftOffer | null }) {
+export function ProductPurchase({ product, onSiteCheckout, express = null, giftOffer = null, afterPrice = null, sizeBlock = null, usShipLine = null, afterBuy = null }: { sizeBlock?: React.ReactNode; afterBuy?: React.ReactNode; afterPrice?: React.ReactNode; usShipLine?: string | null; product: Product; onSiteCheckout: boolean; express?: ProductExpress | null; giftOffer?: FreeGiftOffer | null }) {
   const withOptions = hasOptions(product);
   // Opened from a printed tag (/p/<code> → ?option=<id>): that option is chosen, e.g. the colour on the tag.
   // Read after the page loads (the page itself is the same for everyone), until the shopper picks another.
@@ -71,7 +72,9 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
           </span>
         )}
       </p>
+      {product.warmth && <WarmthMeter warmth={product.warmth} className="mt-2" />}
       {product.dimensions && <p className="mt-1 text-sm text-muted">Size {product.dimensions}</p>}
+      {sizeBlock}
       {shipsFromIndia(product, variant) ? <p className="mt-2 text-sm font-medium text-zari">{INDIA_PRODUCT_NOTE}</p> : usShipLine && <p className="mt-2 text-sm text-muted">{usShipLine}</p>}
       {afterPrice}
       {giftOffer && (

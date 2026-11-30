@@ -13,13 +13,13 @@ import { ArrowIcon, BagIcon, CloseIcon, MenuIcon, SearchIcon } from "./icons";
 import { Mandala, Paisley } from "./ornaments";
 import { SearchSuggestions, suggestionId, useSuggestions } from "./SearchSuggestions";
 
-/** `crafts`: the crafts the shop carries, for "Shop by craft". */
+/** `crafts`: the crafts the shop carries, for "Shop by tradition". */
 export function Header({
   crafts,
   categories,
   menu,
 }: {
-  crafts: Pick<Craft, "value" | "label" | "hindi">[];
+  crafts: Pick<Craft, "value" | "label">[];
   /** Types that have pieces: URL segment and display name. */
   categories: { slug: string; title: string }[];
   /** The owner's header menu; absent = the built-in links. */
@@ -30,7 +30,7 @@ export function Header({
     ...categories
       .slice(0, 2)
       .map((c) => ({ href: `/shop/${c.slug}`, label: c.title })),
-    { href: "/crafts", label: "The crafts" },
+    { href: "/how-to-wear", label: "How to wear" },
     { href: "/about", label: "Our story" },
   ];
   const [menuOpen, setMenuOpen] = useState(false);
@@ -147,7 +147,7 @@ export function Header({
                         </ul>
                       </div>
                       <div>
-                        <p className="eyebrow mb-4">Shop by craft</p>
+                        <p className="eyebrow mb-4">Shop by tradition</p>
                         <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
                           {crafts.map((c) => (
                             <li key={c.value}>
@@ -156,11 +156,6 @@ export function Header({
                                 className="flex items-baseline justify-between gap-3 border-b border-line/70 py-2 text-[0.95rem] hover:text-accent"
                               >
                                 {c.label}
-                                {c.hindi && (
-                                  <span className="font-deva text-sm text-zari">
-                                    {c.hindi}
-                                  </span>
-                                )}
                               </Link>
                             </li>
                           ))}
@@ -172,9 +167,7 @@ export function Header({
                       >
                         <Mandala className="animate-spin-slow absolute -top-16 -right-16 -z-10 size-72 text-zari/30" />
                         <Paisley className="absolute top-6 left-6 -z-10 w-16 text-zari-light/60 transition-transform duration-700 group-hover/card:rotate-12" />
-                        <p className="font-deva text-lg text-zari-light">
-                          नए आगमन
-                        </p>
+                        <p className="section-label text-zari-light">Just in</p>
                         <p className="font-display text-3xl">New arrivals</p>
                         <span className="mt-3 inline-flex items-center gap-2 text-sm text-zari-light">
                           Shop the latest{" "}
@@ -327,6 +320,8 @@ export function Header({
                     href: `/shop/${c.slug}`,
                     label: c.title,
                   })),
+                  { href: "/how-to-wear", label: "How to wear" },
+                  { href: "/about", label: "Our story" },
                 ]
             ).map((item, i) => (
               <li
@@ -357,11 +352,6 @@ export function Header({
                         className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-[0.95rem]"
                       >
                         {c.label}
-                        {c.hindi && (
-                          <span className="font-deva text-sm text-zari">
-                            {c.hindi}
-                          </span>
-                        )}
                       </Link>
                     </li>
                   ))}
@@ -371,9 +361,8 @@ export function Header({
             {(menu
               ? []
               : [
-                  { href: "/crafts", label: "The crafts of North India" },
+                  { href: "/crafts", label: "Where our wraps are made" },
                   { href: "/care-guide", label: "Care & styling guide" },
-                  { href: "/about", label: "Our story" },
                   { href: "/faq", label: "FAQ" },
                 ]
             ).map((item, i) => (

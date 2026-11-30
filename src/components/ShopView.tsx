@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { filterProducts, getLists, getT, type ProductFilters, type SortKey } from "@/lib/catalog";
+import { parseWarmth } from "@/lib/warmth";
 import { typesWithProducts } from "@/lib/lists";
 import type { Product } from "@/lib/types";
 import { ProductGrid } from "./ProductCard";
@@ -18,6 +19,8 @@ export function parseFilters(sp: SearchParams): ProductFilters {
     colors: many(sp.color),
     materials: many(sp.material),
     crafts: many(sp.craft),
+    styles: one(sp.style) ? [one(sp.style)!] : undefined,
+    warmth: parseWarmth(one(sp.warmth)),
     maxPrice: Number.isFinite(max) && max > 0 ? max : undefined,
     sort: (one(sp.sort) as SortKey) || undefined,
     inStockOnly: one(sp.instock) === "1",
@@ -52,6 +55,9 @@ export async function ShopView({
   const availableColors = [...new Set(products.flatMap((p) => p.colors))];
   const availableMaterials = [...new Set(products.map((p) => p.material).filter(Boolean) as string[])];
   const filterLists = { colors: lists.colors, materials: lists.materials, crafts: lists.crafts.map(({ value, label, hindi }) => ({ value, label, hindi })) };
+  const availableStyles = [...new Set(products.flatMap((p) => p.styles ?? []))];
+  const availableWarmth = [...new Set(products.map((p) => p.warmth).filter(Boolean) as number[])];
+  const styleLabels = Object.fromEntries(lists.styles.map((s) => [s.value, s.label]));
   const availableCrafts = [...new Set(products.map((p) => p.craft).filter(Boolean) as string[])];
 
   return (
@@ -101,7 +107,9 @@ export async function ShopView({
             availableColors={availableColors}
             availableMaterials={availableMaterials}
             availableCrafts={availableCrafts}
-            lists={filterLists}
+            availableStyles={availableStyles}
+            availableWarmth={availableWarmth}
+            lists={{ ...filterLists, styles: lists.styles }}
             resultCount={filtered.length}
           />
         </Suspense>
@@ -111,14 +119,16 @@ export async function ShopView({
               availableColors={availableColors}
               availableMaterials={availableMaterials}
               availableCrafts={availableCrafts}
-            lists={filterLists}
+            availableStyles={availableStyles}
+            availableWarmth={availableWarmth}
+            lists={{ ...filterLists, styles: lists.styles }}
               resultCount={filtered.length}
             />
           </Suspense>
 
           <div className="pt-6">
             {filtered.length ? (
-              <ProductGrid products={filtered} preloadFirst={4} columns="sidebar" />
+              <ProductGrid styleLabels={styleLabels} products={filtered} preloadFirst={4} columns="sidebar" />
             ) : (
               <div className="py-20 text-center">
                 <p className="font-display text-2xl">{tx("shopNoResultsTitle")}</p>

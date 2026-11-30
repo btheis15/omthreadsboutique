@@ -9,20 +9,20 @@
     "key": "siteTagline",
     "group": "Whole site",
     "label": "Tagline (no full stop)",
-    "default": "Heirloom shawls & stoles from North India"
+    "default": "Soft, warm shawls and stoles, handpicked in India"
   },
   {
     "key": "siteDescription",
     "group": "Whole site",
     "label": "Short description of the shop (also the default for search results)",
-    "default": "Kullu shawls from Himachal Pradesh, lohis from Punjab, pashmina and more: shawls and stoles from North India.",
+    "default": "Soft, easy shawls and stoles for chilly restaurants, travel and cozy evenings, handpicked from India's weaving regions.",
     "multiline": true
   },
   {
     "key": "footerNewsletterHindi",
     "group": "Whole site",
-    "label": "Footer sign-up: Hindi eyebrow",
-    "default": "नए आगमन"
+    "label": "Footer sign-up: small label above the heading",
+    "default": "Stay in touch"
   },
   {
     "key": "footerNewsletterHeading",
@@ -34,7 +34,7 @@
     "key": "footerNewsletterBody",
     "group": "Whole site",
     "label": "Footer sign-up: sentence under the heading",
-    "default": "Fresh from the looms, with styling ideas and the occasional offer. No spam."
+    "default": "New pieces, easy ways to wear them, and the occasional offer. No spam."
   },
   {
     "key": "newsletterThanks",
@@ -53,7 +53,7 @@
     "group": "Whole site",
     "label": "Footer: copyright line",
     "hint": "Placeholders: {year} and {name} (the shop name).",
-    "default": "© {year} {name}. Sourced from North India, with love. धन्यवाद."
+    "default": "© {year} {name}. Handpicked in northern India, shipped from Illinois."
   },
   {
     "key": "notFoundTitle",
@@ -395,32 +395,32 @@
   {
     "key": "homeGreeting",
     "group": "Home page",
-    "label": "Hero: Hindi greeting",
-    "default": "स्वागत है"
+    "label": "Hero: small greeting above the headline",
+    "default": "Welcome"
   },
   {
     "key": "heroTitleFallback",
     "group": "Home page",
     "label": "Hero: headline when none is set in Settings",
-    "default": "Handwoven treasures of North India"
+    "default": "Beautiful wraps that keep you warm, wherever you go"
   },
   {
     "key": "heroButtonShop",
     "group": "Home page",
     "label": "Hero: first button",
-    "default": "Shop the collection"
+    "default": "Shop shawls & stoles"
   },
   {
     "key": "heroButtonCrafts",
     "group": "Home page",
     "label": "Hero: second button",
-    "default": "Discover the crafts"
+    "default": "How to wear one"
   },
   {
     "key": "promiseHandpicked",
     "group": "Home page",
     "label": "Promise strip: first promise",
-    "default": "Handpicked in India"
+    "default": "One size fits all"
   },
   {
     "key": "promiseFreeShipping",
@@ -453,8 +453,8 @@
   {
     "key": "homeHotEyebrow",
     "group": "Home page",
-    "label": "Hot Sale: Hindi eyebrow",
-    "default": "ख़ास पेशकश"
+    "label": "Hot Sale: small label above the heading",
+    "default": "Special offer"
   },
   {
     "key": "homeHotIntro",
@@ -477,8 +477,8 @@
   {
     "key": "homeNewEyebrow",
     "group": "Home page",
-    "label": "New arrivals: Hindi eyebrow",
-    "default": "नए आगमन"
+    "label": "New arrivals: small label above the heading",
+    "default": "Just in"
   },
   {
     "key": "homeNewHeading",
@@ -493,6 +493,19 @@
     "default": "View all"
   },
   {
+    "key": "homeUsesBand",
+    "group": "Home page",
+    "label": "Moving band under the hero: everyday uses",
+    "hint": "Separate with a | between each one.",
+    "default": "Chilly restaurants|Church|Flights|Holiday dinners|Weddings|Cozy nights in|Gifts she'll use"
+  },
+  {
+    "key": "homePickHeading",
+    "group": "Home page",
+    "label": "Which-one picker: heading",
+    "default": "Which one is right for you?"
+  },
+  {
     "key": "homeComingSoon",
     "group": "Home page",
     "label": "Under the Shawls / Stoles tiles: coming soon line",
@@ -501,20 +514,20 @@
   {
     "key": "homeCraftsEyebrow",
     "group": "Home page",
-    "label": "Crafts section: Hindi eyebrow",
-    "default": "करघे से"
+    "label": "Crafts section: small label above the heading",
+    "default": "Where they're made"
   },
   {
     "key": "homeCraftsHeading",
     "group": "Home page",
     "label": "Crafts section: heading",
-    "default": "The crafts behind our shawls"
+    "default": "Where our shawls come from"
   },
   {
     "key": "homeCraftsIntro",
     "group": "Home page",
     "label": "Crafts section: sentence",
-    "default": "Where each tradition comes from, and what makes it its own."
+    "default": "Each piece comes from a part of northern India known for its weaving. Here's what makes each one special."
   },
   {
     "key": "homeCraftReadStory",
@@ -531,14 +544,14 @@
   {
     "key": "homeStoryEyebrow",
     "group": "Home page",
-    "label": "Brand story: Hindi eyebrow",
-    "default": "हमारी कहानी"
+    "label": "Brand story: small label above the heading",
+    "default": "Our story"
   },
   {
     "key": "homeStoryHeading",
     "group": "Home page",
     "label": "Brand story: heading",
-    "default": "Chosen by hand, made to be treasured"
+    "default": "Chosen one by one, for softness and warmth"
   },
   {
     "key": "homeStoryBody",
@@ -556,8 +569,8 @@
   {
     "key": "homeFeaturedEyebrow",
     "group": "Home page",
-    "label": "Featured: Hindi eyebrow",
-    "default": "विशेष"
+    "label": "Featured: small label above the heading",
+    "default": "Most loved"
   },
   {
     "key": "homeFeaturedHeading",
@@ -568,8 +581,8 @@
   {
     "key": "homeReviewsEyebrow",
     "group": "Home page",
-    "label": "Reviews: Hindi eyebrow",
-    "default": "आपके शब्द"
+    "label": "Reviews: small label above the heading",
+    "default": "In your words"
   },
   {
     "key": "homeReviewsHeading",
@@ -648,7 +661,7 @@
     "key": "shopIntro",
     "group": "Shop page",
     "label": "Shop page: sentence under the heading",
-    "default": "Every piece is handpicked for softness, drape and lasting quality."
+    "default": "Every piece is handpicked for softness, warmth and how nicely it drapes."
   },
   {
     "key": "shopSearchTitle",

@@ -170,7 +170,7 @@ export function CartDrawer({ freeShippingThreshold, text, freeGift = null, expre
                 <span>Subtotal</span>
                 <span className="font-medium">{formatPrice(subtotal)}</span>
               </div>
-              <p className="mb-3 text-sm text-muted">{t("cartShipTaxNote")}</p>
+              <p className="mb-3 text-sm text-muted">{freeShippingThreshold < 1 || (remaining <= 0 && !hasIndia) ? "Free US shipping. Tax, if any, is added at checkout." : t("cartShipTaxNote")}</p>
               {freeGift && count >= freeGift.minItems && !gift && (
                 <p className="mb-3 rounded-lg bg-zari-light/30 px-3 py-2 text-center text-sm font-medium" role="status">
                   <span aria-hidden="true">🎁</span> {t("cartGiftPickFirst")}

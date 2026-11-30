@@ -11,6 +11,7 @@ import { PartnerRef } from "@/components/PartnerRef";
 import { productExpress } from "@/lib/payments";
 import { catalogSource, getCheckout, getLists, getMenus, getProducts, getSettings, getTextOverrides } from "@/lib/catalog";
 import { giftOffer } from "@/lib/free-gift";
+import { friendlyType } from "@/lib/friendly";
 import { makeT } from "@/lib/site-text";
 import { carriedCrafts, typesWithProducts } from "@/lib/lists";
 
@@ -25,9 +26,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     productExpress(),
   ]);
   const t = makeT(text);
-  const crafts = carriedCrafts(lists, products).map(({ value, label, hindi }) => ({ value, label, hindi }));
+  const crafts = carriedCrafts(lists, products).map(({ value, label }) => ({ value, label }));
   // Only types that have pieces appear in the nav and footer.
-  const categories = typesWithProducts(lists, products).map(({ slug, plural }) => ({ slug, title: plural }));
+  const categories = typesWithProducts(lists, products).map(({ slug, plural, value }) => ({ slug, title: friendlyType(value, plural) }));
   return (
     <>
       {/* Shared shapes referenced from CSS (e.g. the `arch` utility). */}

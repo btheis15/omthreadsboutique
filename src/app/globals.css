@@ -1758,3 +1758,11 @@ html.search-open [data-chat-launcher] {
     opacity: 0.7;
   }
 }
+
+/* Small uppercase label above a section heading (replaces the Devanagari eyebrows). Color comes from the text-* class beside it. */
+@utility section-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
