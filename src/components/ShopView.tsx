@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { filterProducts, getLists, getT, type ProductFilters, type SortKey } from "@/lib/catalog";
-import { parseWarmth } from "@/lib/warmth";
+import { parseWarmth, WARMTH, type Warmth } from "@/lib/warmth";
+import { WarmthMarks } from "./WarmthMeter";
 import { typesWithProducts } from "@/lib/lists";
 import type { Product } from "@/lib/types";
 import { ProductGrid } from "./ProductCard";
@@ -57,6 +58,8 @@ export async function ShopView({
   const filterLists = { colors: lists.colors, materials: lists.materials, crafts: lists.crafts.map(({ value, label, hindi }) => ({ value, label, hindi })) };
   const availableStyles = [...new Set(products.flatMap((p) => p.styles ?? []))];
   const availableWarmth = [...new Set(products.map((p) => p.warmth).filter(Boolean) as number[])];
+  const activeWarmth = parseWarmth(one(searchParams.warmth));
+  const basePath = activeCategory ? `/shop/${activeCategory}` : "/shop";
   const styleLabels = Object.fromEntries(lists.styles.map((s) => [s.value, s.label]));
   const availableCrafts = [...new Set(products.map((p) => p.craft).filter(Boolean) as string[])];
 
@@ -126,7 +129,31 @@ export async function ShopView({
             />
           </Suspense>
 
-          <div className="pt-6">
+          {availableWarmth.length > 0 && (
+            <nav aria-label="Warmth" className="no-scrollbar -mx-4 mt-4 flex items-center gap-1 overflow-x-auto whitespace-nowrap px-4 text-sm text-muted md:mx-0 md:px-0">
+              <span className="mr-1 shrink-0">Warmth:</span>
+              {([1, 2, 3] as Warmth[]).map((w) => {
+                const on = activeWarmth === w;
+                const q = new URLSearchParams(Object.entries(searchParams).flatMap(([k, v]) => (k === "warmth" || v === undefined ? [] : [[k, one(v) ?? ""]] as [string, string][])));
+                if (!on) q.set("warmth", String(w));
+                const qs = q.toString();
+                return (
+                  <Link
+                    key={w}
+                    href={`${basePath}${qs ? `?${qs}` : ""}`}
+                    scroll={false}
+                    aria-current={on ? "true" : undefined}
+                    className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 ${on ? "border-ink bg-ink text-ivory" : "border-transparent hover:border-line"}`}
+                  >
+                    <WarmthMarks warmth={w} size={11} className={on ? "[&_path]:stroke-zari-light" : ""} />
+                    {WARMTH[w].label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+
+          <div className="pt-3">
             {filtered.length ? (
               <ProductGrid styleLabels={styleLabels} products={filtered} preloadFirst={4} columns="sidebar" />
             ) : (

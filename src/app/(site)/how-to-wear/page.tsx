@@ -4,10 +4,9 @@ import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { getProducts, isSoldOut } from "@/lib/catalog";
-import { Price } from "@/components/Price";
 import { formatPrice } from "@/lib/site";
 import type { Product } from "@/lib/types";
-import { listingCompareAt, priceRange } from "@/lib/variants";
+import { priceRange } from "@/lib/variants";
 
 export const metadata: Metadata = {
   title: "How to Wear a Shawl: 8 Easy Ways, Plus How to Pick Your Size",
@@ -34,45 +33,36 @@ const SIZES: Entry[] = [
   { file: "size-3-blanket-shawl-checkered-lohi", name: "Blanket shawl: about 50 x 95 inches", text: "The big one. Wraps you from shoulders to below the knees. Pick this for a plane, the bleachers, or the couch.", slug: "contemporary-checkered-wool-lohi-shawl", alt: "Illustration of an older woman wrapped in a large maroon red, cream and black checkered wool shawl" },
 ];
 
-function EntryCard({ e, product, num, index }: { e: Entry; product: Product | undefined; num?: number; index: number }) {
+function EntryCard({ e, product, num, index, stacked }: { e: Entry; product: Product | undefined; num?: number; index: number; stacked?: boolean }) {
   const hasImage = fs.existsSync(path.join(process.cwd(), "public", "how-to-wear", `${e.file}.webp`));
   const href = `/product/${e.slug}`;
   const soldOut = product ? isSoldOut(product) : false;
   const range = product ? priceRange(product) : undefined;
+  const price = range ? (soldOut ? "Sold out" : `${range.min !== range.max ? "From " : ""}${formatPrice(range.min)}`) : "";
   return (
-    <li className="flex flex-col" data-reveal style={{ "--i": index % 2 } as React.CSSProperties}>
+    <li className={`flex gap-4 md:flex-col md:gap-0 ${stacked ? "flex-col" : ""}`} data-reveal style={{ "--i": index % 3 } as React.CSSProperties}>
       {hasImage && (
-        <figure>
-          <Link href={href} className="relative block aspect-square overflow-hidden rounded-2xl bg-sand">
-            <Image src={`/how-to-wear/${e.file}.webp`} alt={e.alt} fill sizes="(min-width: 768px) 420px, 100vw" loading={index < 2 ? "eager" : "lazy"} className="object-cover" />
-          </Link>
-          {product && <figcaption className="mt-2 text-sm text-muted">Illustration of our {product.title}</figcaption>}
-        </figure>
+        <Link href={href} className={`relative block aspect-square shrink-0 overflow-hidden rounded-2xl bg-sand ${stacked ? "w-full" : "w-28 self-start sm:w-36 md:w-full"}`}>
+          <Image src={`/how-to-wear/${e.file}.webp`} alt={e.alt} fill sizes="(min-width: 768px) 280px, 144px" loading={index < 3 ? "eager" : "lazy"} className="object-cover" />
+          <span className="absolute bottom-1 left-1 rounded bg-ivory/85 px-1.5 py-0.5 text-[0.65rem] leading-none text-muted">Illustration</span>
+        </Link>
       )}
-      <h3 className="mt-4 font-sans text-xl font-semibold leading-snug md:text-2xl">
-        {num ? `${num}. ` : ""}
-        {e.name}
-      </h3>
-      <p className="mt-2">{e.text}</p>
-      {product && range && (
-        <div className="mt-4 rounded-2xl border border-line bg-sand p-4">
-          <p className="text-base font-medium leading-snug">{product.title}</p>
-          {soldOut ? (
-            <p className="mt-2 text-base font-medium">Sold out</p>
+      <div className="min-w-0 flex-1 md:mt-3">
+        <h3 className="font-sans text-lg font-semibold leading-snug md:text-xl">
+          {num ? `${num}. ` : ""}
+          {e.name}
+        </h3>
+        <p className="mt-1 text-base leading-snug">{e.text}</p>
+        {product && range && (
+          soldOut ? (
+            <p className="mt-2 text-base font-medium text-muted">Sold out</p>
           ) : (
-            <>
-              {range.min !== range.max ? (
-                <p className="mt-1 text-lg font-medium">From {formatPrice(range.min)}</p>
-              ) : (
-                <Price price={range.min} compareAt={listingCompareAt(product)} className="mt-1 text-lg font-medium" />
-              )}
-              <Link href={href} className="mt-3 inline-flex h-14 w-full items-center justify-center rounded-full bg-accent px-8 text-lg font-medium text-ivory">
-                Shop this look
-              </Link>
-            </>
-          )}
-        </div>
-      )}
+            <Link href={href} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-base font-medium text-ivory">
+              {`Shop this one · ${price}`}
+            </Link>
+          )
+        )}
+      </div>
     </li>
   );
 }
@@ -91,28 +81,35 @@ const USES = [
 
 const WASH = ["Use cold water and a mild wool detergent.", "Press the water out gently. Don't wring or twist it.", "Lay it flat to dry, out of direct sun."];
 
-const h2 = "mt-12 text-3xl md:text-4xl";
+const h2 = "mt-10 scroll-mt-20 text-2xl md:text-4xl";
+const chip = "inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3.5 text-base hover:border-ink";
 
 export default async function HowToWearPage() {
   const products = await getProducts();
   const bySlug = new Map(products.map((p) => [p.slug, p]));
-  const grid = "mt-6 grid gap-10 md:grid-cols-2 md:gap-x-10 md:gap-y-12";
-  const note = <p className="mt-10 text-base text-muted">Illustrations are drawings of our real pieces. See each product&apos;s photos for exact colors and patterns.</p>;
+  const grid = "mt-5 grid gap-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8";
+  const note = <p className="mt-6 text-sm text-muted">Illustrations are drawings of our real pieces. See each product&apos;s photos for exact colors and patterns.</p>;
   return (
-    <article className="container-page pt-10 pb-4 text-[1.0625rem] leading-relaxed md:pt-16 md:text-[1.125rem]">
+    <article className="container-page scroll-smooth pt-10 pb-4 text-[1.0625rem] leading-snug md:pt-16 md:text-[1.125rem] md:leading-relaxed">
       <div className="mx-auto max-w-[900px]">
         <h1 className="text-4xl md:text-6xl">How to Wear a Shawl</h1>
-        <p className="mt-4 max-w-[700px] text-lg text-muted md:text-xl">One piece, a dozen ways to wear it. Here are our favorite ways to wear a shawl, plus how to pick the size that suits you.</p>
+        <p className="mt-4 max-w-[700px] text-lg text-muted md:text-xl">One piece, many ways to wear it, and how to pick your size.</p>
 
-        <h2 className={h2}>Ways to wear it</h2>
+        <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-1.5">
+          {[["ways", "Ways to wear"], ["sizes", "Sizes"], ["warmth", "Warmth"], ["care", "Care"], ["gifts", "Gifts"]].map(([id, label]) => (
+            <a key={id} href={`#${id}`} className={chip}>{label}</a>
+          ))}
+        </nav>
+
+        <h2 id="ways" className={h2}>Ways to wear it</h2>
         <ol className={grid}>
           {WAYS.map((e, i) => (
             <EntryCard key={e.file} e={e} product={bySlug.get(e.slug)} num={i + 1} index={i} />
           ))}
         </ol>
 
-        <h2 className={h2}>Which size do I need?</h2>
-        <ul className={grid}>
+        <h2 id="sizes" className={h2}>Which size do I need?</h2>
+        <ul className="mt-5 grid gap-6 md:grid-cols-3 md:gap-x-5">
           {SIZES.map((e, i) => (
             <EntryCard key={e.file} e={e} product={bySlug.get(e.slug)} index={i} />
           ))}
@@ -121,33 +118,33 @@ export default async function HowToWearPage() {
       </div>
 
       <div className="mx-auto max-w-[700px]">
-      <h2 className={h2}>How warm is it?</h2>
-      <p className="mt-4">Fabric, weight and size decide how warm a piece feels. We rate each one on three levels.</p>
-      <p className="mt-4"><strong>Light layer: about as warm as a light cardigan.</strong> Fine wool and pashmina-blend stoles are usually light layers. Good for cool rooms and mild days.</p>
-      <p className="mt-4"><strong>Everyday warm: like your favorite sweater.</strong> Most wool shawls are everyday warm. Good for chilly days and evenings out.</p>
-      <p className="mt-4"><strong>Extra warm: like a cozy winter blanket.</strong> Big blanket shawls and yak wool are extra warm. Good for cold days and cozy nights.</p>
+      <h2 id="warmth" className={h2}>How warm is it?</h2>
+      <p className="mt-2">Fabric, weight and size decide how warm a piece feels. We rate each one on three levels.</p>
+      <p className="mt-2"><strong>Light layer: about as warm as a light cardigan.</strong> Fine wool and pashmina-blend stoles are usually light layers. Good for cool rooms and mild days.</p>
+      <p className="mt-2"><strong>Everyday warm: like your favorite sweater.</strong> Most wool shawls are everyday warm. Good for chilly days and evenings out.</p>
+      <p className="mt-2"><strong>Extra warm: like a cozy winter blanket.</strong> Big blanket shawls and yak wool are extra warm. Good for cold days and cozy nights.</p>
 
       <h2 className={h2}>Where it comes in handy</h2>
-      <ul className="mt-4 list-disc space-y-1.5 pl-6">
+      <ul className="mt-3 flex flex-wrap gap-2">
         {USES.map((u) => (
-          <li key={u}>{u}</li>
+          <li key={u} className="rounded-full bg-sand px-3 py-1 text-base leading-snug">{u}</li>
         ))}
       </ul>
 
-      <h2 className={h2}>Caring for it</h2>
-      <p className="mt-4">Check the care line on each piece. Most of ours say dry cleaning is recommended. Some can be washed by hand.</p>
-      <p className="mt-4">If you hand wash:</p>
-      <ul className="mt-2 list-disc space-y-1.5 pl-6">
+      <h2 id="care" className={h2}>Caring for it</h2>
+      <p className="mt-2">Check the care line on each piece. Most of ours say dry cleaning is recommended. Some can be washed by hand.</p>
+      <p className="mt-2">If you hand wash:</p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-6">
         {WASH.map((u) => (
           <li key={u}>{u}</li>
         ))}
       </ul>
-      <p className="mt-4">Store it folded in a drawer or on a shelf.</p>
+      <p className="mt-2">Store it folded in a drawer or on a shelf.</p>
 
-      <h2 className={h2}>A thoughtful gift</h2>
-      <p className="mt-4">A shawl or wrap is an easy gift. It is one size fits all, so you don&apos;t have to guess. It suits sisters, daughters, friends, moms, teachers, hosts, and coworkers. Add a note about how you would wear it, and the gift is ready to go.</p>
+      <h2 id="gifts" className={h2}>A thoughtful gift</h2>
+      <p className="mt-2">A shawl or wrap is an easy gift. It is one size fits all, so you don&apos;t have to guess. It suits sisters, daughters, friends, moms, teachers, hosts, and coworkers. Add a note about how you would wear it, and the gift is ready to go.</p>
 
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link href="/shop" className="inline-flex h-14 items-center justify-center rounded-full bg-accent px-8 text-lg font-medium text-ivory">
           Shop shawls &amp; wraps
         </Link>
