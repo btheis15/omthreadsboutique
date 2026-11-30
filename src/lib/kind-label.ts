@@ -2,9 +2,9 @@
 export function kindLabel(type: string | undefined): string | null {
   switch ((type ?? "").toLowerCase()) {
     case "shawl":
-      return "Shawl";
+      return "Shawl wrap";
     case "stole":
-      return "Stole";
+      return "Stole scarf";
     case "scarf":
       return "Scarf";
     case "pouch":
