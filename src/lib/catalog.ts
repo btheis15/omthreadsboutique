@@ -6,6 +6,7 @@
  *   3. the built-in sample catalog, so the site always renders.
  */
 import { readFileSync } from "node:fs";
+import previewStyleWarmth from "@/data/preview-style-warmth.json";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { PortableTextBlock } from "next-sanity";
 import { sampleCollections, sampleFeatured, samplePages, samplePlaceholderReviews, sampleProducts } from "@/data/sample";
@@ -97,7 +98,8 @@ let overlayCache: Record<string, { styles?: string[]; warmth?: number }> | null 
 function overlay() {
   if (overlayCache !== undefined) return overlayCache;
   const path = process.env.STYLE_WARMTH_OVERLAY;
-  if (!path) return (overlayCache = null);
+  // Vercel preview builds only: the proposed style and warmth for each piece, so the owner can see them before they are saved in the admin.
+  if (!path) return (overlayCache = process.env.VERCEL_ENV === "preview" ? (previewStyleWarmth as Record<string, { styles?: string[]; warmth?: number }>) : null);
   try {
     overlayCache = JSON.parse(readFileSync(path, "utf8"));
   } catch {
