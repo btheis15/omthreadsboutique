@@ -60,6 +60,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Meta (Facebook / Instagram Shops) domain verification: plain HTML in the head of every page. */}
         <meta name="facebook-domain-verification" content="gu76jw9po145z7wu17vb4g0krwjwze" />
         <meta name="facebook-domain-verification" content="ix37imgh8ape4yg69nvzze3ymwzgti" />
+        {/* Pinterest domain verification (claim omthreadsboutique.store). */}
+        <meta name="p:domain_verify" content="618890e76fc9e0c4e04434ffcd90bae0"/>
         {/* Lets CSS hide scroll-reveal content only when JS is available to reveal it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
