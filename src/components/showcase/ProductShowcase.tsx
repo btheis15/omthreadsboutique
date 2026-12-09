@@ -243,7 +243,7 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
             </p>
             <h2
               className={`sc-rise mt-2 min-h-[6rem] font-display leading-[1.05] text-balance break-words md:mt-4 md:min-h-0 ${
-                product.title.length > 48
+                product.title.length > 36
                   ? "text-2xl md:text-[2rem] xl:text-[2.4rem]"
                   : "text-3xl md:text-[2.6rem] xl:text-[3.25rem]"
               }`}

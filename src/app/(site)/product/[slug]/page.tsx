@@ -149,8 +149,7 @@ export default async function ProductPage({ params }: Props) {
         </nav>
 
         <div className="md:grid md:grid-cols-[1.15fr_1fr] md:gap-12 lg:gap-16">
-          {/* The wrapper leaves room under the photo for the docked rail (md+). */}
-          <div className="md:[&>div]:max-w-[calc((100svh-22rem)*0.8)]">
+          <div>
           <ViewTransition enter={SLIDE} exit={SLIDE_OUT} default="none">
           <ProductGallery
             images={product.images.map((img) => ({ ...img, live: directVideoUrl(img.live) }))}
@@ -163,7 +162,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <ViewTransition enter={FADE} exit={FADE_OUT} default="none">
-          <div className="container-page pt-4 md:px-0 md:pt-0">
+          <div className="container-page pt-4 md:px-0 md:min-w-0 md:pt-0">
             <div>
               <p className="eyebrow sc-rise mb-1 md:mb-2">
                 {railIndex >= 0 && `${String(railIndex + 1).padStart(2, "0")} —— `}
@@ -179,8 +178,8 @@ export default async function ProductPage({ params }: Props) {
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
               <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} sizeText={sizeText} sizeBlock={<SizeFigure waysAnchor={hasWays} dimensions={dim} type={product.type} />} reassure={reassure} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
-              {/* Phone: the rail sits right after the buy panel. Desktop has a docked one below. */}
-              <div className="mt-4 md:hidden">{railNode}</div>
+              {/* Other pieces to glide on to, right after the buy panel (never above Add to cart). */}
+              <div className="tint-panel mt-5 min-w-0 overflow-hidden rounded-2xl border px-4 md:px-5">{railNode}</div>
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />
 
@@ -228,8 +227,6 @@ export default async function ProductPage({ params }: Props) {
           </div>
           </ViewTransition>
 
-          {/* Desktop: docked to the bottom of the screen while the piece is on screen, ends with the hero. */}
-          <div className="tint-panel sticky bottom-3 z-20 col-span-2 mt-10 hidden rounded-2xl border px-5 py-0 shadow-[0_18px_40px_-24px_rgb(35_49_66/0.5)] backdrop-blur md:block md:pr-48">{railNode}</div>
         </div>
         </ProductTint>
 
