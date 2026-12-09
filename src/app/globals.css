@@ -33,6 +33,34 @@
   --font-deva: var(--font-tiro), var(--font-mukta), serif;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A gentle overshoot: things settle with a small bounce. */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/*
+ * Per-product color wash (src/lib/tint.ts). Set `--tint` on an element (inline
+ * style) to a photo's color; registering it lets the wash glide between
+ * products instead of jumping. The fallback is the site's own sand.
+ */
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e6dfcf;
+}
+.tint-wash {
+  background-color: color-mix(in oklab, var(--tint) 14%, var(--color-ivory));
+  transition: --tint 0.9s var(--ease-soft);
+}
+.tint-surface {
+  background-color: color-mix(in oklab, var(--tint) 9%, var(--color-ivory));
+  border-color: color-mix(in oklab, var(--tint) 22%, var(--color-line));
+  transition: --tint 0.9s var(--ease-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tint-wash,
+  .tint-surface {
+    transition: none;
+  }
 }
 
 @layer base {
