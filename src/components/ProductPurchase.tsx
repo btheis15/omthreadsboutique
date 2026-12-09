@@ -204,7 +204,7 @@ function OptionPicker({
   return (
     <fieldset className="mb-4 last:mb-4">
       <legend className="float-left mb-3 flex w-full items-baseline justify-between gap-3 text-sm">
-        <span className="text-muted">Choose your {name.toLowerCase()}</span>
+        <span className="text-muted">{name}</span>
         <span key={current} className="price-swap font-display text-[1.05rem] text-ink">{current}</span>
       </legend>
       <div ref={rowRef} className="relative clear-both flex flex-wrap gap-2" role="radiogroup" aria-label={name}>

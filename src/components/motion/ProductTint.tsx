@@ -24,11 +24,14 @@ export function ProductTint({ initialPhoto, children }: { initialPhoto?: string 
   }, []);
 
   return (
-    <div className="relative isolate md:-mt-8 md:pt-8">
+    // --tint is set here (not on the wash) so the option panel inside picks up the same color.
+    <div
+      className="relative isolate [transition:--tint_0.9s_var(--ease-soft)] motion-reduce:transition-none md:-mt-8 md:pt-8"
+      style={tint ? ({ "--tint": tint } as CSSProperties) : undefined}
+    >
       <div
         aria-hidden="true"
         className="tint-wash pointer-events-none absolute top-0 left-1/2 -z-10 h-[34rem] w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] md:h-[46rem]"
-        style={tint ? ({ "--tint": tint } as CSSProperties) : undefined}
       />
       {children}
     </div>

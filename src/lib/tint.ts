@@ -37,8 +37,8 @@ function toHsl(r: number, g: number, b: number): [number, number, number] {
 
 /**
  * Weighted average of the photo's colorful pixels. Near-white, near-black and
- * gray pixels (walls, floors, backdrops) count little, so a red shawl on a
- * white sofa reads as red. Saturation and lightness are clamped so every
+ * gray pixels (walls, backdrops) count little and only the middle of the
+ * photo is read, so a red shawl on a white sofa reads as red. Saturation and lightness are clamped so every
  * product gives a gentle, readable wash.
  */
 function averageTint(img: HTMLImageElement): string | null {
@@ -48,7 +48,10 @@ function averageTint(img: HTMLImageElement): string | null {
   canvas.height = size;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return null;
-  ctx.drawImage(img, 0, 0, size, size);
+  // The middle of the photo: the piece is usually there, the room (floor, walls) around it.
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  ctx.drawImage(img, w * 0.2, h * 0.2, w * 0.6, h * 0.6, 0, 0, size, size);
   let data: Uint8ClampedArray;
   try {
     data = ctx.getImageData(0, 0, size, size).data;
