@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ViewTransition } from "react";
 import { isSoldOut } from "@/lib/catalog";
 import { kindLabel } from "@/lib/kind-label";
@@ -8,6 +7,7 @@ import { listingCompareAt, lowStockLeft, priceRange, variantAvailable, variantCo
 import { WarmthMarks } from "./WarmthMeter";
 import { fallbackLists } from "@/lib/lists";
 import { WARMTH } from "@/lib/warmth";
+import { CardTint } from "./motion/CardTint";
 import { Price } from "./Price";
 import { ProductImage } from "./ProductImage";
 import { realFirst } from "@/lib/photos";
@@ -88,12 +88,7 @@ export async function ProductCard({
     </div>
   );
   return (
-    <Link
-      href={href}
-      className="group block"
-      data-reveal
-      style={{ "--i": index % 4 } as React.CSSProperties}
-    >
+    <CardTint href={href} src={first?.url} index={index}>
       {morph ? (
         <ViewTransition name={productVtName(product.slug)} share="morph" default="none">
           {image}
@@ -128,7 +123,7 @@ export async function ProductCard({
           </p>
         )}
       </div>
-    </Link>
+    </CardTint>
   );
 }
 
@@ -148,7 +143,7 @@ export function ProductGrid({
 }) {
   const cols = columns === "sidebar" ? "md:grid-cols-3 xl:grid-cols-3" : "md:grid-cols-3 lg:grid-cols-4";
   return (
-    <ul className={`grid grid-cols-2 gap-x-3 gap-y-9 md:gap-x-6 ${cols}`}>
+    <ul className={`grid grid-cols-2 gap-x-2.5 gap-y-5 md:gap-x-5 md:gap-y-7 ${cols}`}>
       {products.map((p, i) => (
         <li key={p.id}>
           <ProductCard product={p} preload={i < preloadFirst} morph={morph} index={i} styleLabels={styleLabels} />
