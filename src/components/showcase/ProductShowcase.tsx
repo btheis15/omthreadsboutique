@@ -223,7 +223,7 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
               onPointerCancel={() => (drag.current = null)}
               onDragStart={(e) => e.preventDefault()}
               style={{ touchAction: "pan-y" }}
-              className="relative mx-auto aspect-[4/5] h-[min(38svh,340px)] cursor-grab overflow-hidden rounded-2xl bg-sand shadow-[0_30px_60px_-30px_rgb(35_49_66/0.45)] select-none active:cursor-grabbing md:h-[min(62svh,560px)]"
+              className="relative mx-auto aspect-[4/5] h-[min(42svh,370px)] cursor-grab overflow-hidden rounded-2xl bg-sand shadow-[0_30px_60px_-30px_rgb(35_49_66/0.45)] select-none active:cursor-grabbing md:h-[min(62svh,560px)]"
             >
               {leaving && (
                 <div key={`o${leaving.key}`} className={`sc-layer ${slide ? "sc-out" : "sc-fade-out"}`} style={dx}>
@@ -233,6 +233,16 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
               <div key={`i${photo?.url ?? ""}:${index}:${tick}`} className={`sc-layer ${leaving ? (slide ? "sc-in" : "sc-fade-in") : ""}`} style={dx}>
                 <ProductImage image={photo} sizes="(min-width: 768px) 560px, 100vw" preload={index === initialIndex} />
               </div>
+              {/* Phone: next/previous and the count sit on the photo itself, so nothing needs a scroll. */}
+              <button type="button" onClick={() => step(-1)} aria-label="Previous piece" className="sc-arrow sc-arrow-photo left-2 md:hidden">
+                ‹
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next piece" className="sc-arrow sc-arrow-photo right-2 md:hidden">
+                ›
+              </button>
+              <p className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-ink/60 px-2.5 py-0.5 text-xs tabular-nums text-ivory backdrop-blur-sm md:hidden">
+                {index + 1} / {n}
+              </p>
             </div>
           </div>
 
@@ -242,7 +252,7 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
               {pad(index + 1)} —— {item.eyebrow.join(" · ")}
             </p>
             <h2
-              className={`sc-rise mt-2 min-h-[6rem] font-display leading-[1.05] text-balance break-words md:mt-4 md:min-h-0 ${
+              className={`sc-rise mt-2 font-display leading-[1.05] text-balance break-words md:mt-4 md:min-h-0 ${
                 product.title.length > 36
                   ? "text-2xl md:text-[2rem] xl:text-[2.4rem]"
                   : "text-3xl md:text-[2.6rem] xl:text-[3.25rem]"
@@ -349,7 +359,7 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
         </div>
 
         {/* Rail */}
-        <div className="mt-4 flex items-center gap-3 md:mt-2 md:gap-5">
+        <div className="mt-2 hidden items-center gap-5 md:flex">
           <div className="hidden gap-2 md:order-1 md:flex">
             <button type="button" onClick={() => step(-1)} aria-label="Previous piece" className="sc-arrow">
               ‹

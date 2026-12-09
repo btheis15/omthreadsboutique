@@ -76,7 +76,6 @@ export default async function HomePage() {
 
   return (
     <>
-      {showcaseItems.length > 0 && <ProductShowcase items={showcaseItems} onSiteCheckout={onSiteCheckout} label="Our pieces" freeShippingThreshold={settings.freeShippingThreshold} />}
       <Hero
         title={settings.heroTitle || t("heroTitleFallback")}
         subtitle={settings.heroSubtitle || t("siteDescription")}
@@ -180,6 +179,19 @@ export default async function HomePage() {
               See 8 easy ways to wear one →
             </Link>
           </p>
+        </section>
+      )}
+
+      {/* Browse one by one: below the real home page, never above it */}
+      {showcaseItems.length > 1 && (
+        <section className="mt-16 md:mt-24" aria-labelledby="browse-heading">
+          <div className="container-page mb-4 flex items-end justify-between gap-4">
+            <h2 id="browse-heading" className="text-3xl md:text-4xl">Browse one by one</h2>
+            <Link href="/shop" className="shrink-0 text-sm underline underline-offset-4 hover:text-accent">
+              See them all
+            </Link>
+          </div>
+          <ProductShowcase items={showcaseItems} onSiteCheckout={onSiteCheckout} label="Browse our pieces one by one" freeShippingThreshold={settings.freeShippingThreshold} />
         </section>
       )}
 

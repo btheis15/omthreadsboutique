@@ -57,6 +57,14 @@ export async function ShopView({
     ? []
     : buildShowcaseItems([...filtered].sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b))), lists, 24);
   const showShowcase = showcaseItems.length >= 2;
+  // Phones open on the plain grid; one-by-one is opt-in there (?view=one, or a shared ?piece= link). Desktop always shows it.
+  const oneByOne = one(searchParams.view) === "one" || !!one(searchParams.piece);
+  const oneByOneHref = (() => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(searchParams)) if (k !== "view" && typeof (Array.isArray(v) ? v[0] : v) === "string") q.set(k, one(v)!);
+    q.set("view", "one");
+    return `?${q.toString()}`;
+  })();
   // The active type stays in the row even when it has no pieces, so its own page still reads right.
   const categories = lists.types
     .filter((t) => t.slug === activeCategory || typesWithProducts(lists, allProducts ?? products).includes(t))
@@ -113,8 +121,16 @@ export async function ShopView({
       </nav>
     </div>
 
+    {showShowcase && !oneByOne && (
+      <div className="container-page mt-3 md:hidden">
+        <Link href={oneByOneHref} scroll={false} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/25 px-4 text-sm transition-transform duration-300 [transition-timing-function:var(--ease-spring)] active:scale-95">
+          Browse one by one →
+        </Link>
+      </div>
+    )}
+
     {showShowcase && (
-      <div>
+      <div className={oneByOne ? "" : "hidden md:block"}>
         <div className="container-page flex items-center justify-between gap-4 text-sm">
           <h2 className="eyebrow">Browse one by one</h2>
           <p className="flex gap-4">
@@ -139,7 +155,7 @@ export async function ShopView({
 
     <div className="container-page">
       {showShowcase && (
-        <h2 id="all-pieces" className="scroll-mt-24 pt-10 text-3xl md:text-4xl">
+        <h2 id="all-pieces" className={`scroll-mt-24 text-3xl md:pt-10 md:text-4xl ${oneByOne ? "pt-10" : "pt-6"}`}>
           {filtered.length === products.length ? "All " : ""}
           {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
         </h2>

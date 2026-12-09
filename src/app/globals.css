@@ -1928,6 +1928,25 @@ html.search-open [data-chat-launcher] {
     transform: scale(0.92);
   }
 }
+/* Phone: arrows on the photo's edges. */
+.sc-arrow-photo {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 2;
+  border-color: transparent;
+  background: rgb(250 246 238 / 0.85);
+  color: var(--color-ink);
+  box-shadow: 0 4px 14px -6px rgb(35 49 66 / 0.45);
+  backdrop-filter: blur(4px);
+  &:hover {
+    background: rgb(250 246 238 / 0.95);
+    color: var(--color-ink);
+  }
+  @media (min-width: 48rem) {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tint-stage,
   .sc-in,
