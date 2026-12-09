@@ -1794,3 +1794,29 @@ html.search-open [data-chat-launcher] {
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+
+/* Option chips: the ink pill glides to the chosen chip; a changed price/value fades in. */
+.chip-pill {
+  transition:
+    transform 0.35s var(--ease-spring),
+    width 0.35s var(--ease-spring),
+    height 0.35s var(--ease-spring);
+}
+@keyframes price-swap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.price-swap {
+  display: inline-block;
+  animation: price-swap 0.25s var(--ease-soft) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip-pill {
+    transition: none;
+  }
+  .price-swap {
+    animation: none;
+  }
+}
