@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,6 +6,7 @@ import { LeafIcon, ShieldIcon } from "@/components/icons";
 import { ProductGrid, productVtName } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductTint } from "@/components/motion/ProductTint";
+import { PieceRail, type RailPiece } from "@/components/showcase/PieceRail";
 import { PaymentMarks } from "@/components/PaymentMarks";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { TrackViewContent } from "@/components/TrackViewContent";
@@ -23,7 +25,8 @@ import { craftByValue, isWovenCraft, colorLabel, materialLabel, typeByValue } fr
 import { formatPrice, site, siteUrl } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { defaultVariant, hasOptions, priceRange, variantAvailable } from "@/lib/variants";
-import { realFirst } from "@/lib/photos";
+import { kindLabel } from "@/lib/kind-label";
+import { leadImage, realFirst } from "@/lib/photos";
 import { WaysToWear, type WaysEntry } from "@/components/WaysToWear";
 import waysManifest from "@/data/ways-to-wear.json";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
@@ -57,6 +60,9 @@ export default async function ProductPage({ params }: Props) {
   const category = typeByValue(lists, product.type);
   const related = relatedProducts(all, product);
   const craft = craftByValue(lists, product.craft);
+  const rail = railPieces(all, product);
+  const railIndex = rail.findIndex((p) => p.slug === product.slug);
+  const railNode = <PieceRail pieces={rail} current={product.slug} />;
 
   const details = [
     craft && { label: "Craft", value: craft.label },
@@ -127,7 +133,7 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="pb-8 md:container-page md:pt-8 md:pb-0">
-        <ProductTint initialPhoto={(defaultVariant(product)?.image?.url ?? realFirst(product.images)[0]?.url) ?? null}>
+        <ProductTint word={craft?.label ?? category?.label ?? kindLabel(product.type) ?? undefined} initialPhoto={(defaultVariant(product)?.image?.url ?? realFirst(product.images)[0]?.url) ?? null}>
         <nav aria-label="Breadcrumb" className="container-page hidden text-sm text-muted md:mb-6 md:block md:px-0">
           <Link href="/shop" className="hover:text-ink">
             Shop
@@ -143,6 +149,9 @@ export default async function ProductPage({ params }: Props) {
         </nav>
 
         <div className="md:grid md:grid-cols-[1.15fr_1fr] md:gap-12 lg:gap-16">
+          {/* The wrapper leaves room under the photo for the docked rail (md+). */}
+          <div className="md:[&>div]:max-w-[calc((100svh-22rem)*0.8)]">
+          <ViewTransition enter={SLIDE} exit={SLIDE_OUT} default="none">
           <ProductGallery
             images={product.images.map((img) => ({ ...img, live: directVideoUrl(img.live) }))}
             title={product.title}
@@ -150,18 +159,28 @@ export default async function ProductPage({ params }: Props) {
             initialValues={defaultVariant(product)?.values}
             vtName={productVtName(product.slug)}
           />
+          </ViewTransition>
+          </div>
 
+          <ViewTransition enter={FADE} exit={FADE_OUT} default="none">
           <div className="container-page pt-4 md:px-0 md:pt-0">
             <div>
-              <p className="eyebrow mb-1 md:mb-2">
+              <p className="eyebrow sc-rise mb-1 md:mb-2">
+                {railIndex >= 0 && `${String(railIndex + 1).padStart(2, "0")} —— `}
                 {[craft?.label, category?.label].filter(Boolean).join(" · ")}
                 {product.origin && <span className="hidden text-zari md:inline"> · {product.origin}</span>}
               </p>
-              <h1 className="text-[1.5rem] leading-tight md:text-5xl">{product.title}</h1>
-              <EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />
+              <h1 className={`sc-rise leading-[1.08] ${titleSize(product.title)}`} style={{ "--n": 1 } as React.CSSProperties}>
+                {product.title}
+              </h1>
+              <div className="sc-rise" style={{ "--n": 2 } as React.CSSProperties}>
+                <EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />
+              </div>
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
               <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} sizeText={sizeText} sizeBlock={<SizeFigure waysAnchor={hasWays} dimensions={dim} type={product.type} />} reassure={reassure} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
+              {/* Phone: the rail sits right after the buy panel. Desktop has a docked one below. */}
+              <div className="mt-4 md:hidden">{railNode}</div>
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />
 
@@ -207,6 +226,10 @@ export default async function ProductPage({ params }: Props) {
               </ul>
             </div>
           </div>
+          </ViewTransition>
+
+          {/* Desktop: docked to the bottom of the screen while the piece is on screen, ends with the hero. */}
+          <div className="tint-panel sticky bottom-3 z-20 col-span-2 mt-10 hidden rounded-2xl border px-5 py-0 shadow-[0_18px_40px_-24px_rgb(35_49_66/0.5)] backdrop-blur md:block md:pr-48">{railNode}</div>
         </div>
         </ProductTint>
 
@@ -222,6 +245,29 @@ export default async function ProductPage({ params }: Props) {
       </div>
     </>
   );
+}
+
+const SLIDE = { "nav-forward": "vt-in-right", "nav-back": "vt-in-left", default: "none" } as const;
+const SLIDE_OUT = { "nav-forward": "vt-out-left", "nav-back": "vt-out-right", default: "none" } as const;
+const FADE = { "nav-forward": "vt-fade-in", "nav-back": "vt-fade-in", default: "none" } as const;
+const FADE_OUT = { "nav-forward": "vt-fade-out", "nav-back": "vt-fade-out", default: "none" } as const;
+
+/** Long names wrap and step the size down; they are never cut off. */
+function titleSize(title: string) {
+  if (title.length > 90) return "text-[1.35rem] md:text-[1.75rem]";
+  if (title.length > 70) return "text-[1.5rem] md:text-[2rem]";
+  if (title.length > 50) return "text-[1.65rem] md:text-[2.4rem] xl:text-[2.6rem]";
+  return "text-[1.75rem] md:text-[2.5rem] xl:text-[3rem]";
+}
+
+/** The pieces the rail glides through: the same category first, then other pieces in stock (this piece always included), at most 24. */
+function railPieces(all: Product[], product: Product, cap = 24): RailPiece[] {
+  const ok = (p: Product) => p.id === product.id || !isSoldOut(p);
+  const same = all.filter((p) => ok(p) && p.type === product.type);
+  const rest = all.filter((p) => ok(p) && p.type !== product.type);
+  let list = [...same, ...rest].slice(0, cap);
+  if (!list.some((p) => p.id === product.id)) list = [...list.slice(0, cap - 1), product];
+  return list.map((p) => ({ slug: p.slug, title: p.title, image: leadImage(p.images) }));
 }
 
 /** Search engines see one offer, or a price range when the options have different prices. */
