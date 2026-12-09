@@ -97,7 +97,7 @@ export function PartnerPage({ pieces }: { pieces: SharePiece[] }) {
               return (
                 <li key={x.slug} className="flex items-center gap-3 py-2.5">
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-sand">{x.image && <ProductImage image={x.image} sizes="48px" />}</div>
-                  <Link href={`/product/${x.slug}`} className="min-w-0 flex-1 truncate text-sm hover:underline">
+                  <Link href={`/product/${x.slug}`} className="min-w-0 flex-1 text-sm leading-snug hover:underline">
                     {x.title}
                     {x.soldOut && <span className="text-muted"> · sold out</span>}
                   </Link>
