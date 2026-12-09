@@ -61,7 +61,7 @@ export function HotSale({
                   <ProductImage image={thumbImage(product.images, variant)} sizes="80px" className="transition duration-[1200ms] ease-soft group-hover:scale-[1.08]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-[0.8rem] leading-snug md:text-[0.95rem]">{product.title}</p>
+                  <p className="text-[0.8rem] leading-snug md:text-[0.95rem]">{product.title}</p>
                   <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[0.85rem] font-medium md:text-base">
                     <span className={onSale ? "text-zari-light" : undefined}>{formatPrice(price)}</span>
                     {onSale && <span className="text-[0.7rem] font-normal text-zari-light/90">{Math.round((1 - price / compareAt!) * 100)}% off</span>}

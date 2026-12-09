@@ -31,6 +31,7 @@ export function Header({
       .slice(0, 2)
       .map((c) => ({ href: `/shop/${c.slug}`, label: c.title })),
     { href: "/how-to-wear", label: "How to wear" },
+    { href: "/ideas", label: "Ideas" },
     { href: "/about", label: "Our story" },
   ];
   const [menuOpen, setMenuOpen] = useState(false);
@@ -321,6 +322,7 @@ export function Header({
                     label: c.title,
                   })),
                   { href: "/how-to-wear", label: "How to wear" },
+                  { href: "/ideas", label: "Ideas" },
                   { href: "/about", label: "Our story" },
                 ]
             ).map((item, i) => (
