@@ -241,7 +241,7 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
             <p className="eyebrow sc-rise" style={rise(0)}>
               {pad(index + 1)} —— {item.eyebrow.join(" · ")}
             </p>
-            <h2 className="sc-rise mt-2 line-clamp-3 font-display text-3xl leading-[1.05] md:mt-4 md:text-[3.25rem] xl:text-6xl" style={rise(1)}>
+            <h2 className="sc-rise mt-2 line-clamp-4 font-display text-3xl leading-[1.05] md:mt-4 md:text-[2.6rem] xl:text-[3.25rem]" style={rise(1)}>
               {product.title}
             </h2>
             <p className="sc-rise mt-3 line-clamp-3 hidden max-w-md md:block text-base text-ink/80 md:mt-5" style={rise(2)}>
@@ -272,7 +272,7 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
             <div className="tint-panel overflow-hidden rounded-2xl border p-4 md:p-6">
               <div key={`p${tick}`} className="sc-panel space-y-4">
                 <div className="hidden md:block">
-                  <p className="eyebrow">{product.options?.[0] && variants.length > 1 ? "Build yours" : "Yours"}</p>
+                  {product.options?.[0] && variants.length > 1 && <p className="eyebrow">{product.options[0]}</p>}
                   <p className="mt-1 font-display text-xl leading-tight">{product.title}</p>
                 </div>
                 {variants.length > 1 && (
