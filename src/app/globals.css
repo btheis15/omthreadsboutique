@@ -2009,3 +2009,46 @@ html.search-open [data-chat-launcher] {
     animation: none !important;
   }
 }
+
+/* /ideas: board filter. Cards leaving fade and shrink; cards arriving pop in with the site's spring, one after another. */
+.idea-item {
+  break-inside: avoid;
+  margin-bottom: 0.625rem;
+}
+@media (width >= 48rem) {
+  .idea-item {
+    margin-bottom: 1.25rem;
+  }
+}
+.idea-item[data-state="hidden"] {
+  display: none;
+}
+.idea-item[data-state="leaving"] {
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 180ms var(--ease-soft),
+    transform 180ms var(--ease-soft);
+}
+.idea-item[data-state="entering"] {
+  animation: idea-pop 520ms var(--ease-spring) both;
+  animation-delay: calc(var(--n, 0) * 55ms);
+}
+@keyframes idea-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .idea-item[data-state="leaving"] {
+    transition: none;
+  }
+  .idea-item[data-state="entering"] {
+    animation: none;
+  }
+}
