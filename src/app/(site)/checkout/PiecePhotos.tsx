@@ -91,7 +91,7 @@ export function PiecePhotosViewer({
       {/* The piece on screen */}
       <div className="container-page flex items-start gap-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3">
         <div className="min-w-0 flex-1 pt-2" aria-live="polite">
-          <p className="font-display text-xl leading-tight md:text-2xl">{item?.title}</p>
+          <p className="truncate font-display text-xl md:text-2xl">{item?.title}</p>
           <p className="mt-0.5 text-sm text-ivory/70">
             {[item?.option, item && `Qty ${item.qty} · ${formatPrice(item.price * item.qty)}`].filter(Boolean).join(" · ")}
           </p>

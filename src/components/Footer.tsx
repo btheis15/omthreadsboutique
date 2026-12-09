@@ -28,7 +28,6 @@ const groups = (categories: { slug: string; title: string }[]) => [
     links: [
       { href: "/about", label: "Our story" },
       { href: "/how-to-wear", label: "How to wear" },
-      { href: "/ideas", label: "Ideas" },
       { href: "/crafts", label: "The crafts" },
       { href: "/policies/privacy", label: "Privacy" },
       { href: "/policies/terms", label: "Terms" },

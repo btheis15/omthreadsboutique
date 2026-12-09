@@ -81,7 +81,7 @@ export function SearchSuggestions({
                 <span className="relative size-12 shrink-0 overflow-hidden rounded-md bg-sand">
                   <ProductImage image={r.image} sizes="48px" />
                 </span>
-                <span className="min-w-0 flex-1 text-[0.95rem] leading-snug">{r.title}</span>
+                <span className="min-w-0 flex-1 truncate text-[0.95rem]">{r.title}</span>
                 {r.from ? (
                   <span className="shrink-0 text-sm font-medium">From {formatPrice(r.price)}</span>
                 ) : (
