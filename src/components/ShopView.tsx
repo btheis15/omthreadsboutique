@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { filterProducts, getLists, getT, type ProductFilters, type SortKey } from "@/lib/catalog";
+import { filterProducts, getLists, getSettings, getT, isSoldOut, type ProductFilters, type SortKey } from "@/lib/catalog";
 import { parseWarmth, WARMTH, type Warmth } from "@/lib/warmth";
 import { WarmthMarks } from "./WarmthMeter";
 import { typesWithProducts } from "@/lib/lists";
 import type { Product } from "@/lib/types";
 import { ProductGrid } from "./ProductCard";
 import { ShopFilters } from "./ShopFilters";
+import { ProductShowcase } from "./showcase/ProductShowcase";
+import { buildShowcaseItems } from "./showcase/showcase-data";
+import { liveCheckout } from "@/lib/payments";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -47,8 +50,21 @@ export async function ShopView({
   /** A quiet "not sure where to start?" link under the intro (the main shop page only). */
   quizLink?: boolean;
 }) {
-  const [lists, tx] = await Promise.all([getLists(), getT()]);
+  const [lists, tx, settings, onSiteCheckout] = await Promise.all([getLists(), getT(), getSettings(), liveCheckout()]);
   const filtered = filterProducts(products, parseFilters(searchParams), lists);
+  // The browsing showcase mirrors the grid (same filtered list, in-stock first); a text search stays a plain grid.
+  const showcaseItems = one(searchParams.q)?.trim()
+    ? []
+    : buildShowcaseItems([...filtered].sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b))), lists, 24);
+  const showShowcase = showcaseItems.length >= 2;
+  // Phones open on the plain grid; one-by-one is opt-in there (?view=one, or a shared ?piece= link). Desktop always shows it.
+  const oneByOne = one(searchParams.view) === "one" || !!one(searchParams.piece);
+  const oneByOneHref = (() => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(searchParams)) if (k !== "view" && typeof (Array.isArray(v) ? v[0] : v) === "string") q.set(k, one(v)!);
+    q.set("view", "one");
+    return `?${q.toString()}`;
+  })();
   // The active type stays in the row even when it has no pieces, so its own page still reads right.
   const categories = lists.types
     .filter((t) => t.slug === activeCategory || typesWithProducts(lists, allProducts ?? products).includes(t))
@@ -64,19 +80,20 @@ export async function ShopView({
   const availableCrafts = [...new Set(products.map((p) => p.craft).filter(Boolean) as string[])];
 
   return (
-    <div className="container-page pt-8 md:pt-12">
-      <header className="mb-6 max-w-2xl">
-        <p className="animate-rise font-deva text-lg text-accent">संग्रह</p>
-        <h1 className="animate-rise text-4xl md:text-6xl" style={{ "--i": 1 } as React.CSSProperties}>
+    <>
+    <div className={`container-page ${showShowcase ? "pt-5 md:pt-6" : "pt-8 md:pt-12"}`}>
+      <header className={`max-w-2xl ${showShowcase ? "mb-3" : "mb-6"}`}>
+        <p className={`animate-rise font-deva text-lg text-accent ${showShowcase ? "hidden md:hidden" : ""}`}>संग्रह</p>
+        <h1 className={`animate-rise ${showShowcase ? "text-3xl md:text-4xl" : "text-4xl md:text-6xl"}`} style={{ "--i": 1 } as React.CSSProperties}>
           {title}
         </h1>
         {description && (
-          <p className="animate-rise mt-3 text-muted md:text-lg" style={{ "--i": 2 } as React.CSSProperties}>
+          <p className={`animate-rise text-muted ${showShowcase ? "mt-1 text-sm md:text-base" : "mt-3 md:text-lg"}`} style={{ "--i": 2 } as React.CSSProperties}>
             {description}
           </p>
         )}
         {quizLink && (
-          <p className="animate-rise mt-3 text-sm text-muted" style={{ "--i": 3 } as React.CSSProperties}>
+          <p className={`animate-rise text-sm text-muted ${showShowcase ? "mt-1" : "mt-3"}`} style={{ "--i": 3 } as React.CSSProperties}>
             Not sure where to start?{" "}
             <Link href="/find-your-shawl" className="text-ink underline underline-offset-4 hover:text-accent">
               Find your shawl
@@ -85,7 +102,7 @@ export async function ShopView({
         )}
       </header>
 
-      <nav aria-label="Categories" className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4">
+      <nav aria-label="Categories" className="no-scrollbar -mx-4 mb-1 flex gap-2 overflow-x-auto px-4">
         {[{ slug: undefined, title: "All" }, ...categories].map((c) => {
           const on = activeCategory === c.slug;
           return (
@@ -102,8 +119,48 @@ export async function ShopView({
           );
         })}
       </nav>
+    </div>
 
-      <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10 xl:grid-cols-[16.5rem_1fr]">
+    {showShowcase && !oneByOne && (
+      <div className="container-page mt-3 md:hidden">
+        <Link href={oneByOneHref} scroll={false} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/25 px-4 text-sm transition-transform duration-300 [transition-timing-function:var(--ease-spring)] active:scale-95">
+          Browse one by one →
+        </Link>
+      </div>
+    )}
+
+    {showShowcase && (
+      <div className={oneByOne ? "" : "hidden md:block"}>
+        <div className="container-page flex items-center justify-between gap-4 text-sm">
+          <h2 className="eyebrow">Browse one by one</h2>
+          <p className="flex gap-4">
+            <a href="#all-pieces" className="inline-flex min-h-10 items-center underline underline-offset-4 hover:text-accent">
+              Filter
+            </a>
+            <a href="#all-pieces" className="inline-flex min-h-10 items-center underline underline-offset-4 hover:text-accent">
+              See all as a grid ↓
+            </a>
+          </p>
+        </div>
+        <ProductShowcase
+          key={showcaseItems.map((i) => i.product.slug).join("|")}
+          items={showcaseItems}
+          onSiteCheckout={onSiteCheckout}
+          label={`${title}: pieces to explore`}
+          syncParam="piece"
+          freeShippingThreshold={settings.freeShippingThreshold}
+        />
+      </div>
+    )}
+
+    <div className="container-page">
+      {showShowcase && (
+        <h2 id="all-pieces" className={`scroll-mt-24 text-3xl md:pt-10 md:text-4xl ${oneByOne ? "pt-10" : "pt-6"}`}>
+          {filtered.length === products.length ? "All " : ""}
+          {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
+        </h2>
+      )}
+      <div className={`${showShowcase ? "pt-4 " : ""}lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10 xl:grid-cols-[16.5rem_1fr]`}>
         <Suspense>
           <ShopFilters
             mode="sidebar"
@@ -166,5 +223,6 @@ export async function ShopView({
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { WarmthMeter } from "./WarmthMeter";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { giftPhrase, type FreeGiftOffer } from "@/lib/free-gift";
 import type { Product, ProductVariant } from "@/lib/types";
 import type { ProductExpress } from "@/lib/payments";
@@ -74,7 +74,9 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
     <>
       {/* Price, its "N% off" tag and the sale's end date on one line, so the story below stays on the first screen. */}
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2 md:mt-3">
-        <Price price={price} compareAt={variantCompareAt(product, variant)} className="text-xl font-medium" />
+        <span key={price} className="price-swap">
+          <Price price={price} compareAt={variantCompareAt(product, variant)} className="text-xl font-medium" />
+        </span>
         {product.saleEndsOn && (
           <span className="text-sm text-sale">
             · ends {new Date(`${product.saleEndsOn}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
@@ -99,6 +101,7 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
         </Reveal>
       )}
 
+      <div className="tint-surface mt-5 rounded-2xl border p-4 shadow-[0_6px_24px_-14px_rgba(40,30,20,0.28)] md:p-5">
       {withOptions &&
         product.options!.map((name, kind) => (
           <OptionPicker
@@ -112,13 +115,13 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
         ))}
 
       {left !== null && (
-        <p className="mt-2 text-sm text-accent">
+        <p className="mt-3 text-sm text-accent">
           Only {left} left{variant ? ` in ${variantLabel(variant)}` : ""}
         </p>
       )}
 
       <p className="mt-4 text-[1rem] leading-relaxed text-ink/85">{product.shortDescription}</p>
-      <div id="buy-buttons" className="mt-6">
+      <div id="buy-buttons" className="mt-5">
         {/* Add to cart and, when this device has a wallet, Apple Pay / Google Pay side by side, both pills of the same height. */}
         <div className={wallet ? "grid grid-cols-2 items-start gap-3" : ""}>
           {/* Like Etsy: an outlined Add to cart beside the solid Apple Pay button. */}
@@ -154,6 +157,7 @@ export function ProductPurchase({ product, onSiteCheckout, express = null, giftO
           </p>
         )}
       </div>
+      </div>
       <StickyBuyBar product={product} variant={variant} onSiteCheckout={onSiteCheckout} />
     </>
   );
@@ -179,25 +183,52 @@ function OptionPicker({
   const available = (value: string) =>
     variants.some((v) => v.values[kind] === value && variantAvailable(v) && (product.options!.length === 1 || matchesOthers(v)));
 
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number; ready: boolean } | null>(null);
+  const current = selected[kind];
+  // The ink pill slides to the chosen chip; re-measured when the row wraps differently.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const measure = () => {
+      const el = Array.from(row.querySelectorAll<HTMLElement>("[data-chip]")).find((b) => b.dataset.chip === current);
+      if (!el) return;
+      setPill((old) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, ready: old !== null }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [current]);
+
   return (
-    <fieldset className="mt-5">
-      <legend className="mb-2 text-sm">
-        <span className="text-muted">{name}:</span> <span className="font-medium">{selected[kind]}</span>
+    <fieldset className="mb-4 last:mb-4">
+      <legend className="float-left mb-3 flex w-full items-baseline justify-between gap-3 text-sm">
+        <span className="text-muted">{name}</span>
+        <span key={current} className="price-swap font-display text-[1.05rem] text-ink">{current}</span>
       </legend>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={name}>
+      <div ref={rowRef} className="relative clear-both flex flex-wrap gap-2" role="radiogroup" aria-label={name}>
+        {pill && (
+          <span
+            aria-hidden="true"
+            className="chip-pill pointer-events-none absolute top-0 left-0 rounded-full bg-ink"
+            style={{ transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h, transition: pill.ready ? undefined : "none" }}
+          />
+        )}
         {values.map((value) => {
-          const isOn = selected[kind] === value;
+          const isOn = current === value;
           const canBuy = available(value);
           return (
             <button
               key={value}
               type="button"
               role="radio"
+              data-chip={value}
               aria-checked={isOn}
               aria-label={canBuy ? value : `${value}, sold out`}
               onClick={() => onChoose(value)}
-              className={`min-h-11 rounded-full border px-4 text-[0.95rem] transition ${
-                isOn ? "border-ink bg-ink text-ivory" : "border-line bg-ivory hover:border-ink"
+              className={`relative min-h-11 rounded-full border px-4 text-[0.95rem] transition-[color,border-color,transform] duration-300 [transition-timing-function:var(--ease-spring)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+                isOn ? "border-ink text-ivory" : "border-line bg-ivory hover:border-ink"
               } ${canBuy ? "" : "text-muted"} ${isOn && !canBuy ? "!text-ivory/75" : ""}`}
             >
               {value}
