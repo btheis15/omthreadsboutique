@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LeafIcon, ShieldIcon } from "@/components/icons";
 import { ProductGrid, productVtName } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
+import { ProductTint } from "@/components/motion/ProductTint";
 import { PaymentMarks } from "@/components/PaymentMarks";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { TrackViewContent } from "@/components/TrackViewContent";
@@ -126,6 +127,7 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="pb-8 md:container-page md:pt-8 md:pb-0">
+        <ProductTint initialPhoto={(defaultVariant(product)?.image?.url ?? realFirst(product.images)[0]?.url) ?? null}>
         <nav aria-label="Breadcrumb" className="container-page hidden text-sm text-muted md:mb-6 md:block md:px-0">
           <Link href="/shop" className="hover:text-ink">
             Shop
@@ -206,6 +208,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
           </div>
         </div>
+        </ProductTint>
 
         {hasWays && <WaysToWear product={product} entries={waysEntries} />}
 

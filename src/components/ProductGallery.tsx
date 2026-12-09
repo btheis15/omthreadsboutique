@@ -33,6 +33,23 @@ export function ProductGallery({
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
   const track = useRef<HTMLDivElement>(null);
+  const lastGlide = useRef(0);
+  const firstList = useRef(true);
+  // A new photo eases in (short slide + fade) instead of snapping. No movement for reduced motion.
+  const glide = () => {
+    const el = track.current;
+    const now = Date.now();
+    if (!el || now - lastGlide.current < 150) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    lastGlide.current = now;
+    el.animate(
+      [
+        { opacity: 0.25, transform: "translateX(20px)" },
+        { opacity: 1, transform: "translateX(0)" },
+      ],
+      { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  };
 
   // Photos and videos are shown separately: a Photos / Videos switch appears when a piece has both.
   const [view, setView] = useState<"photos" | "videos">("photos");
@@ -81,7 +98,7 @@ export function ProductGallery({
   };
 
   // Picking an option (e.g. a colour) with its own photo shows that photo.
-  const showImage = (url: string | null | undefined) => {
+  const showImage = (url: string | null | undefined, jump = false) => {
     let i = images.findIndex((img) => img.url === url);
     // An option's picture that is AI-made: when real photos exist the gallery opens on the first real one instead (the AI one stays a swipe away).
     if (i >= 0 && isAiImage(images[i])) {
@@ -90,11 +107,12 @@ export function ProductGallery({
     }
     const el = track.current;
     if (i < 0 || !el) return false;
+    if (jump && i !== active) glide();
     // Looking at the videos: go back to the photos, then to that photo.
     if (view === "videos") {
       pendingSlide.current = i;
       switchTo("photos");
-    } else el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+    } else el.scrollTo({ left: i * el.clientWidth, behavior: jump ? "auto" : "smooth" });
     return true;
   };
   useEffect(() => {
@@ -104,7 +122,7 @@ export function ProductGallery({
       setTimeout(() => {
         if (pendingUrl.current === url) pendingUrl.current = null;
       }, 400);
-      showImage(url);
+      showImage(url, true);
     };
     window.addEventListener(SHOW_IMAGE_EVENT, onShow);
     return () => window.removeEventListener(SHOW_IMAGE_EVENT, onShow);
@@ -112,8 +130,12 @@ export function ProductGallery({
   // The photo list changed (another color picked): go to the photo that was asked for, else the first.
   useEffect(() => {
     const url = pendingUrl.current;
-    if (url && showImage(url)) return;
-    if (view === "photos") track.current?.scrollTo({ left: 0 });
+    if (url && showImage(url, true)) return;
+    if (view === "photos") {
+      if (!firstList.current) glide();
+      track.current?.scrollTo({ left: 0 });
+    }
+    firstList.current = false;
     setActive(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imagesKey]);
@@ -240,8 +262,8 @@ export function ProductGallery({
               onClick={() => goTo(i)}
               aria-label={`Show slide ${i + 1}`}
               aria-current={i === active}
-              className={`relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-md bg-sand ring-offset-2 ring-offset-ivory transition ${
-                i === active ? "ring-1 ring-ink" : "opacity-70 hover:opacity-100"
+              className={`relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-md bg-sand ring-offset-2 ring-offset-ivory transition-[transform,opacity,box-shadow] duration-300 ease-[var(--ease-spring)] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${
+                i === active ? "scale-105 ring-1 ring-ink motion-reduce:scale-100" : "opacity-70 hover:opacity-100"
               }`}
             >
               {s.kind === "image" || !s.poster ? (
