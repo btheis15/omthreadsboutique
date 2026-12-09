@@ -241,7 +241,14 @@ export function ProductShowcase({ items, onSiteCheckout, initialIndex = 0, label
             <p className="eyebrow sc-rise" style={rise(0)}>
               {pad(index + 1)} —— {item.eyebrow.join(" · ")}
             </p>
-            <h2 className="sc-rise mt-2 line-clamp-4 font-display text-3xl leading-[1.05] md:mt-4 md:text-[2.6rem] xl:text-[3.25rem]" style={rise(1)}>
+            <h2
+              className={`sc-rise mt-2 min-h-[6rem] font-display leading-[1.05] text-balance break-words md:mt-4 md:min-h-0 ${
+                product.title.length > 48
+                  ? "text-2xl md:text-[2rem] xl:text-[2.4rem]"
+                  : "text-3xl md:text-[2.6rem] xl:text-[3.25rem]"
+              }`}
+              style={rise(1)}
+            >
               {product.title}
             </h2>
             <p className="sc-rise mt-3 line-clamp-3 hidden max-w-md md:block text-base text-ink/80 md:mt-5" style={rise(2)}>

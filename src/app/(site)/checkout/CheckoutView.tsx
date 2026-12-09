@@ -753,7 +753,7 @@ export function CheckoutView({
                 </span>
               </button>
               <div className="min-w-0 flex-1 text-sm">
-                <p className="truncate font-medium">{item.title}</p>
+                <p className="font-medium leading-snug">{item.title}</p>
                 <p className="truncate text-muted">
                   {item.option ? `${item.option} · ` : ""}{indiaNote(index, item.qty) ? `${indiaNote(index, item.qty)} · ` : ""}Qty {item.qty} · <Price price={item.price * item.qty} className="gap-1.5" />
                 </p>
