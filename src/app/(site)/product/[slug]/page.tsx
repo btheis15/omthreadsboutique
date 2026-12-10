@@ -1,4 +1,3 @@
-import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +5,6 @@ import { LeafIcon, ShieldIcon } from "@/components/icons";
 import { ProductGrid, productVtName } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductTint } from "@/components/motion/ProductTint";
-import { PieceRail, type RailPiece } from "@/components/showcase/PieceRail";
 import { PaymentMarks } from "@/components/PaymentMarks";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { TrackViewContent } from "@/components/TrackViewContent";
@@ -26,7 +24,7 @@ import { formatPrice, site, siteUrl } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { defaultVariant, hasOptions, priceRange, variantAvailable } from "@/lib/variants";
 import { kindLabel } from "@/lib/kind-label";
-import { leadImage, realFirst } from "@/lib/photos";
+import { realFirst } from "@/lib/photos";
 import { WaysToWear, type WaysEntry } from "@/components/WaysToWear";
 import waysManifest from "@/data/ways-to-wear.json";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
@@ -60,9 +58,6 @@ export default async function ProductPage({ params }: Props) {
   const category = typeByValue(lists, product.type);
   const related = relatedProducts(all, product);
   const craft = craftByValue(lists, product.craft);
-  const rail = railPieces(all, product);
-  const railIndex = rail.findIndex((p) => p.slug === product.slug);
-  const railNode = <PieceRail pieces={rail} current={product.slug} />;
 
   const details = [
     craft && { label: "Craft", value: craft.label },
@@ -149,8 +144,6 @@ export default async function ProductPage({ params }: Props) {
         </nav>
 
         <div className="md:grid md:grid-cols-[1.15fr_1fr] md:gap-12 lg:gap-16">
-          <div>
-          <ViewTransition enter={SLIDE} exit={SLIDE_OUT} default="none">
           <ProductGallery
             images={product.images.map((img) => ({ ...img, live: directVideoUrl(img.live) }))}
             title={product.title}
@@ -158,14 +151,10 @@ export default async function ProductPage({ params }: Props) {
             initialValues={defaultVariant(product)?.values}
             vtName={productVtName(product.slug)}
           />
-          </ViewTransition>
-          </div>
 
-          <ViewTransition enter={FADE} exit={FADE_OUT} default="none">
           <div className="container-page pt-4 md:px-0 md:min-w-0 md:pt-0">
             <div>
               <p className="eyebrow sc-rise mb-1 md:mb-2">
-                {railIndex >= 0 && `${String(railIndex + 1).padStart(2, "0")} —— `}
                 {[craft?.label, category?.label].filter(Boolean).join(" · ")}
                 {product.origin && <span className="hidden text-zari md:inline"> · {product.origin}</span>}
               </p>
@@ -178,8 +167,6 @@ export default async function ProductPage({ params }: Props) {
               {/* Price, stock, the option picker (colours…) and the buy buttons. */}
               <ProductPurchase afterBuy={onSiteCheckout ? <PaymentMarks /> : null} sizeText={sizeText} sizeBlock={<SizeFigure waysAnchor={hasWays} dimensions={dim} type={product.type} />} reassure={reassure} product={product} onSiteCheckout={onSiteCheckout} express={express} giftOffer={onSiteCheckout && checkoutInfo?.freeGift?.productId !== product.id ? giftOffer(checkoutInfo?.freeGift, all) : null} />
               <TrackViewContent slug={product.slug} title={product.title} price={product.price} />
-              {/* Other pieces to glide on to, right after the buy panel (never above Add to cart). */}
-              <div className="tint-panel mt-5 min-w-0 overflow-hidden rounded-2xl border px-4 md:px-5">{railNode}</div>
               {/* A sales partner signed in on this device: their link for this piece. */}
               <PartnerShareBar title={product.title} />
 
@@ -225,8 +212,6 @@ export default async function ProductPage({ params }: Props) {
               </ul>
             </div>
           </div>
-          </ViewTransition>
-
         </div>
         </ProductTint>
 
@@ -244,27 +229,12 @@ export default async function ProductPage({ params }: Props) {
   );
 }
 
-const SLIDE = { "nav-forward": "vt-in-right", "nav-back": "vt-in-left", default: "none" } as const;
-const SLIDE_OUT = { "nav-forward": "vt-out-left", "nav-back": "vt-out-right", default: "none" } as const;
-const FADE = { "nav-forward": "vt-fade-in", "nav-back": "vt-fade-in", default: "none" } as const;
-const FADE_OUT = { "nav-forward": "vt-fade-out", "nav-back": "vt-fade-out", default: "none" } as const;
-
 /** Long names wrap and step the size down; they are never cut off. */
 function titleSize(title: string) {
   if (title.length > 90) return "text-[1.35rem] md:text-[1.75rem]";
   if (title.length > 70) return "text-[1.5rem] md:text-[2rem]";
   if (title.length > 50) return "text-[1.65rem] md:text-[2.4rem] xl:text-[2.6rem]";
   return "text-[1.75rem] md:text-[2.5rem] xl:text-[3rem]";
-}
-
-/** The pieces the rail glides through: the same category first, then other pieces in stock (this piece always included), at most 24. */
-function railPieces(all: Product[], product: Product, cap = 24): RailPiece[] {
-  const ok = (p: Product) => p.id === product.id || !isSoldOut(p);
-  const same = all.filter((p) => ok(p) && p.type === product.type);
-  const rest = all.filter((p) => ok(p) && p.type !== product.type);
-  let list = [...same, ...rest].slice(0, cap);
-  if (!list.some((p) => p.id === product.id)) list = [...list.slice(0, cap - 1), product];
-  return list.map((p) => ({ slug: p.slug, title: p.title, image: leadImage(p.images) }));
 }
 
 /** Search engines see one offer, or a price range when the options have different prices. */

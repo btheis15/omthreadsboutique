@@ -1966,69 +1966,6 @@ html.search-open [data-chat-launcher] {
   user-select: none;
 }
 
-/* ===== Product page stage + piece rail (src/components/showcase/PieceRail.tsx) =====
-   Moving between pieces with the rail glides: the photos slide in the direction of travel, the words fade.
-   The type names (nav-forward / nav-back) come from the rail links' `transitionTypes`. */
-::view-transition-old(.vt-out-left) {
-  animation: 0.3s var(--ease-soft) both vt-slide-out-left;
-}
-::view-transition-old(.vt-out-right) {
-  animation: 0.3s var(--ease-soft) both vt-slide-out-right;
-}
-::view-transition-new(.vt-in-right) {
-  animation: 0.5s var(--ease-soft) 0.1s both vt-slide-in-right;
-}
-::view-transition-new(.vt-in-left) {
-  animation: 0.5s var(--ease-soft) 0.1s both vt-slide-in-left;
-}
-::view-transition-old(.vt-fade-out) {
-  animation: 0.2s var(--ease-soft) both vt-fade-out;
-}
-::view-transition-new(.vt-fade-in) {
-  animation: 0.4s var(--ease-soft) 0.15s both vt-fade-in;
-}
-@keyframes vt-slide-out-left {
-  to {
-    opacity: 0;
-    transform: translateX(-70px);
-  }
-}
-@keyframes vt-slide-out-right {
-  to {
-    opacity: 0;
-    transform: translateX(70px);
-  }
-}
-@keyframes vt-slide-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(70px);
-  }
-}
-@keyframes vt-slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-70px);
-  }
-}
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
 /* /ideas: board filter. Cards leaving fade and shrink; cards arriving pop in with the site's spring, one after another. */
 .idea-item {
   break-inside: avoid;
