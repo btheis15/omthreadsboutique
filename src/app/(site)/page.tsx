@@ -4,6 +4,7 @@ import { EtsyRatingLine } from "@/components/EtsyRatingLine";
 import { EtsyReviewsButton } from "@/components/EtsyReviewsButton";
 import { Stars } from "@/components/Stars";
 import { Hero } from "@/components/Hero";
+import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { HotSale, hotSalePicks } from "@/components/HotSale";
 import { ArrowIcon, LeafIcon, ReturnIcon, TruckIcon } from "@/components/icons";
 import { Marquee } from "@/components/Marquee";
@@ -132,6 +133,29 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+
+      {/* Before/after: the same couch, with and without one shawl */}
+      <section className="container-page mt-16 md:mt-24">
+        <div className="mb-8 text-center" data-reveal>
+          <h2 className="text-3xl md:text-5xl">Same couch. One shawl.</h2>
+          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink/80">
+            Same room, same couch — the only thing that changes is one woven shawl over the arm. Drag the handle and see.
+          </p>
+        </div>
+        <div className="mx-auto max-w-5xl" data-reveal>
+          <BeforeAfterSlider
+            beforeSrc="/media/bfac2365-6f7a-4add-94dc-6a847481c8c7/2048.webp"
+            afterSrc="/media/0b51d225-89e5-4e05-ad4f-e1870b773a4d/2048.webp"
+            beforeAlt="A living room couch with no shawl on it"
+            afterAlt="The same couch with the Reversible Paisley Shawl draped over one arm"
+          />
+        </div>
+        <p className="mt-8 text-center" data-reveal>
+          <Link href="/product/reversible-shawl-pure-wool-and-tencel-paisley-kani-jaal" className="btn btn-primary">
+            Shop this shawl
+          </Link>
+        </p>
+      </section>
 
       {/* A paisley divider sets the favorites apart from the picker. */}
       {picks.length > 0 && pickTiles.length > 0 && <Divider className="mt-14 md:mt-20" />}
