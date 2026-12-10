@@ -11,6 +11,7 @@ import { CardTint } from "./motion/CardTint";
 import { Price } from "./Price";
 import { ProductImage } from "./ProductImage";
 import { realFirst } from "@/lib/photos";
+import { CARD_ROWS } from "./card-rows";
 
 export function Badge({ product }: { product: Product }) {
   const label = isSoldOut(product)
@@ -96,31 +97,41 @@ export async function ProductCard({
       ) : (
         image
       )}
-      <div className="mt-3 space-y-0.5 px-0.5">
-        {kind && <p className="truncate text-[0.8rem] font-medium text-zari">{kind}</p>}
-        {warm && product.warmth && (
-          <p className="flex items-center gap-1.5 text-[0.8rem] leading-snug text-ink/80">
+      {/* `contents`: each line below is its own row of the card grid (see CARD_ROWS); an empty row is an empty span. */}
+      <div className="contents">
+        {kind ? <p className="truncate px-0.5 pt-3 text-[0.8rem] font-medium text-zari">{kind}</p> : <span className="pt-3" />}
+        {warm && product.warmth ? (
+          <p className="flex items-center gap-1.5 px-0.5 pt-0.5 text-[0.8rem] leading-snug text-ink/80">
             <span className="sr-only">{`Warmth ${product.warmth} of 3: ${warm.label}`}</span>
             <WarmthMarks warmth={product.warmth} size={10} />
             <span aria-hidden="true" className="truncate">{warm.label}</span>
           </p>
-        )}
-        <h3 className={`font-sans ${text} leading-snug transition-colors group-hover:text-accent`}>{product.title}</h3>
-        {priceRange(shown).min !== priceRange(shown).max ? (
-          <p className={`${text} font-medium`}>From {formatPrice(priceRange(shown).min)}</p>
         ) : (
-          <Price price={variant ? variantPrice(product, variant) : priceRange(product).min} compareAt={variant ? variantCompareAt(product, variant) : listingCompareAt(product)} className={`${text} font-medium`} />
+          <span />
         )}
+        <h3 className={`px-0.5 pt-0.5 font-sans ${text} leading-snug transition-colors group-hover:text-accent`}>{product.title}</h3>
+        <div className="px-0.5 pt-0.5">
+          {priceRange(shown).min !== priceRange(shown).max ? (
+            <p className={`${text} font-medium`}>From {formatPrice(priceRange(shown).min)}</p>
+          ) : (
+            <Price price={variant ? variantPrice(product, variant) : priceRange(product).min} compareAt={variant ? variantCompareAt(product, variant) : listingCompareAt(product)} className={`${text} font-medium`} />
+          )}
+        </div>
         {/* A sale badge takes the corner, so the real stock is said here instead. */}
-        {(variant ? (variantCompareAt(product, variant) ?? 0) > variantPrice(product, variant) : (listingCompareAt(product) ?? 0) > priceRange(product).min) && !isSoldOut(product) && lowStockLeft(shown.stock) !== null && (
-          <p className={`${large ? "text-base" : "text-[0.75rem]"} font-medium text-accent`}>Only {shown.stock} left</p>
+        {(variant ? (variantCompareAt(product, variant) ?? 0) > variantPrice(product, variant) : (listingCompareAt(product) ?? 0) > priceRange(product).min) && !isSoldOut(product) && lowStockLeft(shown.stock) !== null ? (
+          <p className={`px-0.5 pt-0.5 ${large ? "text-base" : "text-[0.75rem]"} font-medium text-accent`}>Only {shown.stock} left</p>
+        ) : (
+          <span />
         )}
-        {variant && large && <p className="text-base text-ink/80">{variantLabel(variant)}</p>}
-        {colorsInStock.length > 0 && (
-          <p className="text-base leading-snug text-ink/80">
+        {variant && large ? (
+          <p className="px-0.5 pt-0.5 text-base text-ink/80">{variantLabel(variant)}</p>
+        ) : colorsInStock.length > 0 ? (
+          <p className="px-0.5 pt-0.5 text-base leading-snug text-ink/80">
             <span className="sr-only">Colors in stock: </span>
             {colorsInStock.join(" · ")}
           </p>
+        ) : (
+          <span />
         )}
       </div>
     </CardTint>
@@ -143,9 +154,9 @@ export function ProductGrid({
 }) {
   const cols = columns === "sidebar" ? "md:grid-cols-3 xl:grid-cols-3" : "md:grid-cols-3 lg:grid-cols-4";
   return (
-    <ul className={`grid grid-cols-2 gap-x-2.5 gap-y-5 md:gap-x-5 md:gap-y-7 ${cols}`}>
+    <ul className={`grid grid-cols-2 gap-x-2.5 md:gap-x-5 ${cols}`}>
       {products.map((p, i) => (
-        <li key={p.id}>
+        <li key={p.id} className={`${CARD_ROWS} pb-5 md:pb-7`}>
           <ProductCard product={p} preload={i < preloadFirst} morph={morph} index={i} styleLabels={styleLabels} />
         </li>
       ))}

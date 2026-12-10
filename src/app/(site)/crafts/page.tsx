@@ -1,3 +1,4 @@
+import { CARD_ROWS } from "@/components/card-rows";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BorderBand, Divider, JaaliPattern, Mandala, Paisley } from "@/components/ornaments";
@@ -83,9 +84,9 @@ export default async function CraftsPage() {
                 </div>
               </div>
               {pieces.length > 0 && (
-                <ul className="mt-12 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-6">
+                <ul className="mt-12 grid grid-cols-2 gap-x-3 md:grid-cols-4 md:gap-x-6">
                   {pieces.map((p, j) => (
-                    <li key={p.id}>
+                    <li key={p.id} className={`${CARD_ROWS} pb-8`}>
                       <ProductCard product={p} index={j} />
                     </li>
                   ))}

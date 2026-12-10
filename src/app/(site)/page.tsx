@@ -1,10 +1,9 @@
+import { CARD_ROWS, CARD_SCROLLER } from "@/components/card-rows";
 import Link from "next/link";
 import { EtsyRatingLine } from "@/components/EtsyRatingLine";
 import { EtsyReviewsButton } from "@/components/EtsyReviewsButton";
 import { Stars } from "@/components/Stars";
 import { Hero } from "@/components/Hero";
-import { ProductShowcase } from "@/components/showcase/ProductShowcase";
-import { buildShowcaseItems } from "@/components/showcase/showcase-data";
 import { HotSale, hotSalePicks } from "@/components/HotSale";
 import { ArrowIcon, LeafIcon, ReturnIcon, TruckIcon } from "@/components/icons";
 import { Marquee } from "@/components/Marquee";
@@ -45,12 +44,6 @@ export default async function HomePage() {
     if (variant && !variantAvailable(variant)) return [];
     return [{ product, variant }];
   });
-  const pickIds = new Set(picks.map((x) => x.product.id));
-  const showcaseItems = buildShowcaseItems(
-    [...picks, ...[...available].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).filter((p) => !pickIds.has(p.id))],
-    lists,
-    24,
-  );
   const featured = picks.map((x) => x.product);
   const heroProduct = featured[0] ?? newest[0];
   const storyProduct = featured[1] ?? newest[1];
@@ -130,9 +123,9 @@ export default async function HomePage() {
             </Link>
           </div>
           {/* Up to four: one row on desktop, 2×2 on phones. More than four: a swipeable row. */}
-          <ul className={picks.length <= 4 ? "container-page grid grid-cols-2 gap-x-3 gap-y-9 md:gap-x-6 lg:grid-cols-4" : "no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6"}>
+          <ul className={picks.length <= 4 ? "container-page grid grid-cols-2 gap-x-3 md:gap-x-6 lg:grid-cols-4" : `${CARD_SCROLLER} container-page scroll-px-4 md:scroll-px-8`}>
             {picks.slice(0, 12).map(({ product, variant }, i) => (
-              <li key={`${product.id}:${variant?.id ?? ""}`} className={picks.length <= 4 ? "" : "w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]"}>
+              <li key={`${product.id}:${variant?.id ?? ""}`} className={`${CARD_ROWS} ${picks.length <= 4 ? "pb-9" : "snap-start"}`}>
                 <ProductCard product={product} variant={variant} morph={!variant?.image} index={i} large />
               </li>
             ))}
@@ -179,19 +172,6 @@ export default async function HomePage() {
               See 8 easy ways to wear one →
             </Link>
           </p>
-        </section>
-      )}
-
-      {/* Browse one by one: below the real home page, never above it */}
-      {showcaseItems.length > 1 && (
-        <section className="mt-16 md:mt-24" aria-labelledby="browse-heading">
-          <div className="container-page mb-4 flex items-end justify-between gap-4">
-            <h2 id="browse-heading" className="text-3xl md:text-4xl">Browse one by one</h2>
-            <Link href="/shop" className="shrink-0 text-sm underline underline-offset-4 hover:text-accent">
-              See them all
-            </Link>
-          </div>
-          <ProductShowcase items={showcaseItems} onSiteCheckout={onSiteCheckout} label="Browse our pieces one by one" freeShippingThreshold={settings.freeShippingThreshold} />
         </section>
       )}
 
@@ -308,9 +288,9 @@ export default async function HomePage() {
               {t("homeNewViewAll")}
             </Link>
           </div>
-          <ul className="no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:scroll-px-8 md:gap-6">
+          <ul className={`${CARD_SCROLLER} container-page scroll-px-4 md:scroll-px-8`}>
             {newest.map((p, i) => (
-              <li key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]">
+              <li key={p.id} className={`${CARD_ROWS} snap-start`}>
                 <ProductCard product={p} morph index={i} />
               </li>
             ))}

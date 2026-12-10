@@ -1,5 +1,6 @@
 "use client";
 
+import { CARD_SCROLLER } from "@/components/card-rows";
 import { useEffect, useState, type ReactNode } from "react";
 import { recentCards } from "@/components/recent-actions";
 
@@ -45,7 +46,7 @@ export function RecentlyViewed({ slug, skip, heading }: { slug: string; skip: st
   return (
     <section className="mt-20">
       <h2 className="container-page mb-6 text-3xl">{heading}</h2>
-      <ul className="no-scrollbar container-page flex scroll-px-4 snap-x snap-mandatory md:scroll-px-8 gap-3 overflow-x-auto pb-2 md:gap-6">{cards}</ul>
+      <ul className={`${CARD_SCROLLER} container-page scroll-px-4 md:scroll-px-8`}>{cards}</ul>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { CARD_ROWS } from "@/components/card-rows";
 import { ProductCard } from "@/components/ProductCard";
 import { getProduct, isSoldOut } from "@/lib/catalog";
 
@@ -15,7 +16,7 @@ export async function recentCards(slugs: string[], skip: string[]) {
   const wanted = [...new Set(clean(slugs))].filter((s) => !skipSet.has(s)).slice(0, 12);
   const products = (await Promise.all(wanted.map((s) => getProduct(s)))).filter((p): p is NonNullable<typeof p> => !!p && !isSoldOut(p));
   return products.slice(0, 6).map((p) => (
-    <li key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]">
+    <li key={p.id} className={`${CARD_ROWS} snap-start`}>
       <ProductCard product={p} />
     </li>
   ));
