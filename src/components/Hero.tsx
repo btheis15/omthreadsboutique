@@ -4,6 +4,7 @@ import type { ProductImage as Img } from "@/lib/types";
 import { ArrowIcon } from "./icons";
 import { Mandala } from "./ornaments";
 import { HeroSlides } from "./HeroSlides";
+import { HeroVideo } from "./HeroVideo";
 import { ProductImage } from "./ProductImage";
 
 type Props = {
@@ -13,7 +14,6 @@ type Props = {
   /** The slideshow (2 or more photos cross-fade; one photo is shown as is). Video still wins when set. */
   images?: Img[];
   videoUrl?: string;
-  poster?: string;
   greeting: string;
   shopLabel: string;
   craftsLabel: string;
@@ -27,7 +27,7 @@ type Props = {
 const btnTight = "max-sm:min-h-10 max-sm:px-4 max-sm:text-[0.85rem] max-sm:tracking-normal";
 
 /** Full-bleed hero: slow Ken Burns photo (or looping video), rising headline, turning mandala. */
-export function Hero({ title, subtitle, image, images, videoUrl, poster, greeting, shopLabel, craftsLabel, aside, rating }: Props) {
+export function Hero({ title, subtitle, image, images, videoUrl, greeting, shopLabel, craftsLabel, aside, rating }: Props) {
   const words = title.split(" ");
   // Phones: tighter spacing with the Hot Sale pieces, so they fit on the first screen.
   const tight = Boolean(aside);
@@ -40,17 +40,7 @@ export function Hero({ title, subtitle, image, images, videoUrl, poster, greetin
     >
       <div className="absolute inset-0 -z-10">
         {videoUrl ? (
-          <video
-            className="h-full w-full object-cover"
-            src={videoUrl}
-            poster={poster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-          />
+          <HeroVideo src={videoUrl} />
         ) : images && images.length > 1 ? (
           <HeroSlides images={images} />
         ) : (

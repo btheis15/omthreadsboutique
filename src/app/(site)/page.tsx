@@ -79,7 +79,6 @@ export default async function HomePage() {
         shopLabel={t("heroButtonShop")}
         craftsLabel={t("heroButtonCrafts")}
         videoUrl={directVideoUrl(settings.heroVideoUrl)}
-        poster={settings.heroImage?.url}
         rating={<EtsyRatingLine rating={settings.etsyRating} count={settings.etsyReviewCount} reviews={etsyReviews} etsyUrl={site.etsyUrl} />}
         aside={hotPicks.length ? <HotSale picks={hotPicks} heading={settings.hotSaleHeading || "Hot sale"} onSiteCheckout={onSiteCheckout} t={t} /> : undefined}
       />
