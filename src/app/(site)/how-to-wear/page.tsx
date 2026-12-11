@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
+import { DrapeSteps } from "@/components/DrapeSteps";
 import { getProducts, isSoldOut } from "@/lib/catalog";
 import { formatPrice } from "@/lib/site";
 import type { Product } from "@/lib/types";
@@ -25,6 +26,13 @@ const WAYS: Entry[] = [
   { file: "way-6-lap-blanket-meditation", name: "Lap & Travel Blanket", text: "Spread it over your lap and legs: on a plane, in the car, or in a chilly theater.", slug: "handwoven-himalayan-meditation-shawl-or-blanket-trimurti-and-vedic-guna-inspired", alt: "Illustration of a man seated with a gray striped wool shawl spread over his lap" },
   { file: "way-7-couch-throw-daks", name: "On the Couch", text: "Fold it over the arm of the sofa, ready to pull over your legs.", slug: "classic-british-check-woolen-lohi-shawl", alt: "Illustration of a cream, tan and black checked wool shawl folded over the arm of a sofa" },
   { file: "way-8-scarf-for-anyone-mens-check", name: "A Scarf for Anyone", text: "Fold it long and narrow and wear it as a scarf inside an open coat. Works for everyone.", slug: "mens-check-pashmina-wool-shawl", alt: "Illustration of a man wearing a beige and black check shawl as a scarf inside an open coat" },
+];
+
+const DRAPE_STEPS = [
+  { src: "/media/3dc6059c-bca8-4cb6-ac95-0076b8674476/1000.webp", alt: "Illustration of a woman holding a navy and rose paisley shawl open in front of her, folded in half lengthwise", title: "Fold it in half, lengthwise", text: "Hold the shawl open in front of you, folded in half along its length, with the middle gathered in both hands." },
+  { src: "/media/071b65af-e59d-4cb2-a80d-22a6d939f140/1000.webp", alt: "Illustration of a woman lifting a navy and rose paisley shawl up and back over her head toward her shoulders", title: "Lift it over your shoulders", text: "Raise it up and back, and let it settle across your shoulders." },
+  { src: "/media/1f38a509-b822-4aba-bb0a-7103b78e9842/1000.webp", alt: "Illustration of a woman adjusting the two front ends of a navy and rose paisley shawl so they hang evenly", title: "Even out the ends", text: "Pull the two ends down in front until they hang at the same length." },
+  { src: "/how-to-wear/way-1-classic-drape-kani-jaal.webp", alt: "Illustration of a woman wearing a rose-pink paisley shawl in a classic drape over both shoulders", title: "That's it — the Classic Drape", text: "Smooth it once and you're done: shoulders covered, ends even, hands free." },
 ];
 
 const SIZES: Entry[] = [
@@ -102,6 +110,10 @@ export default async function HowToWearPage() {
         </nav>
 
         <h2 id="ways" className={h2}>Ways to wear it</h2>
+        <h3 className="mt-6 font-sans text-xl font-semibold md:text-2xl">The Classic Drape, step by step</h3>
+        <p className="mt-2 max-w-[700px]">The first way in the list, slowed down. Keep scrolling and the drape happens as you go.</p>
+        <DrapeSteps steps={DRAPE_STEPS} />
+        <p className="mt-4 text-base">Shown with the same paisley shawl as Way 1 below — the drape works with any full-size shawl.</p>
         <ol className={grid}>
           {WAYS.map((e, i) => (
             <EntryCard key={e.file} e={e} product={bySlug.get(e.slug)} num={i + 1} index={i} />
