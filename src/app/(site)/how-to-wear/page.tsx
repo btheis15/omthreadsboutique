@@ -111,7 +111,7 @@ export default async function HowToWearPage() {
 
         <h2 id="ways" className={h2}>Ways to wear it</h2>
         <h3 className="mt-6 font-sans text-xl font-semibold md:text-2xl">The Classic Drape, step by step</h3>
-        <p className="mt-2 max-w-[700px]">The first way in the list, slowed down. Keep scrolling and the drape happens as you go.</p>
+        <p className="mt-2 max-w-[700px]">The first way in the list, slowed down. Use the arrows to walk through it, one step at a time.</p>
         <DrapeSteps steps={DRAPE_STEPS} />
         <p className="mt-4 text-base">Shown with the same paisley shawl as Way 1 below — the drape works with any full-size shawl.</p>
         <ol className={grid}>
