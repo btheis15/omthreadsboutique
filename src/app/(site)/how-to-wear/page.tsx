@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
-import { DrapeSteps } from "@/components/DrapeSteps";
+import { StyleStepper, type WearStyle } from "@/components/StyleStepper";
 import { getProducts, isSoldOut } from "@/lib/catalog";
 import { formatPrice } from "@/lib/site";
 import type { Product } from "@/lib/types";
@@ -28,11 +28,80 @@ const WAYS: Entry[] = [
   { file: "way-8-scarf-for-anyone-mens-check", name: "A Scarf for Anyone", text: "Fold it long and narrow and wear it as a scarf inside an open coat. Works for everyone.", slug: "mens-check-pashmina-wool-shawl", alt: "Illustration of a man wearing a beige and black check shawl as a scarf inside an open coat" },
 ];
 
-const DRAPE_STEPS = [
-  { src: "/media/3dc6059c-bca8-4cb6-ac95-0076b8674476/1000.webp", alt: "Illustration of a woman holding a navy and rose paisley shawl open in front of her, folded in half lengthwise", title: "Fold it in half, lengthwise", text: "Hold the shawl open in front of you, folded in half along its length, with the middle gathered in both hands." },
-  { src: "/media/071b65af-e59d-4cb2-a80d-22a6d939f140/1000.webp", alt: "Illustration of a woman lifting a navy and rose paisley shawl up and back over her head toward her shoulders", title: "Lift it over your shoulders", text: "Raise it up and back, and let it settle across your shoulders." },
-  { src: "/media/1f38a509-b822-4aba-bb0a-7103b78e9842/1000.webp", alt: "Illustration of a woman adjusting the two front ends of a navy and rose paisley shawl so they hang evenly", title: "Even out the ends", text: "Pull the two ends down in front until they hang at the same length." },
-  { src: "/how-to-wear/way-1-classic-drape-kani-jaal.webp", alt: "Illustration of a woman wearing a rose-pink paisley shawl in a classic drape over both shoulders", title: "That's it — the Classic Drape", text: "Smooth it once and you're done: shoulders covered, ends even, hands free." },
+const STYLE_STEPS: WearStyle[] = [
+  {
+    id: "classic-drape",
+    name: "The Classic Drape",
+    steps: [
+      { src: "/media/3dc6059c-bca8-4cb6-ac95-0076b8674476/1000.webp", alt: "Illustration of a woman holding a navy and rose paisley shawl open in front of her, folded in half lengthwise", title: "Fold it in half, lengthwise", text: "Hold the shawl open in front of you, folded in half along its length, with the middle gathered in both hands." },
+      { src: "/media/071b65af-e59d-4cb2-a80d-22a6d939f140/1000.webp", alt: "Illustration of a woman lifting a navy and rose paisley shawl up and back over her head toward her shoulders", title: "Lift it over your shoulders", text: "Raise it up and back, and let it settle across your shoulders." },
+      { src: "/media/1f38a509-b822-4aba-bb0a-7103b78e9842/1000.webp", alt: "Illustration of a woman adjusting the two front ends of a navy and rose paisley shawl so they hang evenly", title: "Even out the ends", text: "Pull the two ends down in front until they hang at the same length." },
+      { src: "/how-to-wear/way-1-classic-drape-kani-jaal.webp", alt: "Illustration of a woman wearing a rose-pink paisley shawl in a classic drape over both shoulders", title: "That's it — the Classic Drape", text: "Smooth it once and you're done: shoulders covered, ends even, hands free." },
+    ],
+  },
+  {
+    id: "over-the-shoulder",
+    name: "Over the Shoulder",
+    steps: [
+      { src: "/media/e61e2bac-9328-4c6f-86f6-e7cb2a889dc7/1000.webp", alt: "Illustration of a man wearing a cream wool shawl around his shoulders with both ends hanging evenly down the front", title: "Drape it around your shoulders", text: "Lay the shawl around your shoulders and let both ends hang down the front." },
+      { src: "/media/83a07e36-490a-408e-ba8c-d8fb1b356729/1000.webp", alt: "Illustration of a man drawing one end of a cream wool shawl across his chest", title: "Take hold of one end", text: "Pick up one end and bring it across your chest." },
+      { src: "/how-to-wear/way-2-over-the-shoulder-kullu.webp", alt: "Illustration of a man wearing a cream wool shawl with one end tossed over his shoulder", title: "Toss it back — done", text: "Flip that end back over the opposite shoulder. It stays put, and your hands are free." },
+    ],
+  },
+  {
+    id: "scarf-loop",
+    name: "The Scarf Loop",
+    steps: [
+      { src: "/media/c5027ac3-b6d8-4f56-9269-65e9c6c9e626/1000.webp", alt: "Illustration of a woman holding a rust-orange shawl folded into a long narrow strip", title: "Fold it long and narrow", text: "Fold the shawl in half, then in half again, so it makes a long, narrow strip." },
+      { src: "/media/99e84c26-7b70-45d9-a943-f901f94239e7/1000.webp", alt: "Illustration of a woman pulling the ends of a rust-orange shawl through the loop at her neck", title: "Pull the ends through the loop", text: "Fold the strip in half, lay the loop around your neck, and pull the two ends through it." },
+      { src: "/how-to-wear/way-3-scarf-loop-kullu-border.webp", alt: "Illustration of a woman wearing a rust-orange shawl with a geometric border, looped as a scarf with a coat", title: "Tuck it in — done", text: "Pull it snug and tuck the ends into your coat. Warm, neat, nothing flapping." },
+    ],
+  },
+  {
+    id: "belted",
+    name: "Belted",
+    steps: [
+      { src: "/media/c121fd03-aeb6-4430-a420-b13a06defd08/1000.webp", alt: "Illustration of a woman wearing a teal floral shawl open over her shoulders like a vest, with no belt", title: "Drape it like a vest", text: "Lay it over both shoulders and let it hang open down the front, like a vest." },
+      { src: "/media/22c157f5-3a21-44a0-b192-03f32297f31f/1000.webp", alt: "Illustration of a woman fastening a slim belt around her waist over a teal floral shawl", title: "Fasten a slim belt", text: "Wrap a slim belt around your waist, over the shawl, and fasten it at the front." },
+      { src: "/how-to-wear/way-4-belted-kani-woven.webp", alt: "Illustration of a woman wearing a teal floral shawl belted at the waist", title: "Belted — done", text: "The belt holds it closed and gives it shape. Lovely over a dress or a plain top." },
+    ],
+  },
+  {
+    id: "cozy-cape",
+    name: "The Cozy Cape",
+    steps: [
+      { src: "/media/bf247903-58e0-42ec-be08-d54c83900e34/1000.webp", alt: "Illustration of a woman holding an ivory shawl with rust-brown embroidery open wide behind her", title: "Open it all the way up", text: "Shake the shawl out to its full width and hold it open behind you." },
+      { src: "/media/d6cc6400-1785-40df-b9af-8a9ff5554fcf/1000.webp", alt: "Illustration of a woman bringing the front edges of an ivory embroidered shawl together at her chest", title: "Bring the edges together", text: "Settle it across your back and shoulders like a cape, and bring the front edges together at your chest." },
+      { src: "/how-to-wear/way-5-cozy-cape-kashmiri.webp", alt: "Illustration of a woman wearing an ivory shawl with rust-brown embroidery as a cape fastened with a brooch", title: "Pin it — done", text: "Fasten the front edges with a brooch. A warm cape that stays where you put it." },
+    ],
+  },
+  {
+    id: "lap-travel-blanket",
+    name: "Lap & Travel Blanket",
+    steps: [
+      { src: "/media/7bdba824-ccd7-4745-8e36-b607f49c9053/1000.webp", alt: "Illustration of a seated man with a gray striped wool shawl folded across his knees", title: "Fold it across your knees", text: "Fold the shawl in half and lay it across your knees." },
+      { src: "/media/a20975c9-cd70-4d0c-8f98-340231ace80d/1000.webp", alt: "Illustration of a seated man spreading a gray striped wool shawl open over his lap", title: "Spread it over your legs", text: "Open it out so it covers your lap and legs, right down to your ankles." },
+      { src: "/how-to-wear/way-6-lap-blanket-meditation.webp", alt: "Illustration of a man seated with a gray striped wool shawl spread over his lap", title: "Settled in", text: "On a plane, in the car, or in a chilly theater — your own blanket, ready when the air turns cold." },
+    ],
+  },
+  {
+    id: "on-the-couch",
+    name: "On the Couch",
+    steps: [
+      { src: "/media/48ee32cd-a7f2-480f-a376-f9410f60ab14/1000.webp", alt: "Illustration of a cream, tan and black checked shawl folded into a long strip on a sofa seat", title: "Fold it in thirds", text: "Fold the shawl lengthwise into a long, neat strip." },
+      { src: "/media/6bf3f0b8-86af-4dc1-9136-2fc295ecd413/1000.webp", alt: "Illustration of a cream, tan and black checked shawl draped over the arm of a sofa", title: "Drape it over the arm", text: "Lay the folded shawl over the arm of the sofa, half on the seat, half hanging down." },
+      { src: "/how-to-wear/way-7-couch-throw-daks.webp", alt: "Illustration of a cream, tan and black checked wool shawl folded over the arm of a sofa", title: "Ready when you are", text: "It lives there — pull it over your legs when you sit down to read or watch TV." },
+    ],
+  },
+  {
+    id: "scarf-for-anyone",
+    name: "A Scarf for Anyone",
+    steps: [
+      { src: "/media/8630f1a5-655c-4d80-8b5f-45daa833a4c5/1000.webp", alt: "Illustration of a man holding a beige and black check shawl folded into a long narrow strip", title: "Fold it long and narrow", text: "Fold the shawl lengthwise into a narrow strip, just like a scarf." },
+      { src: "/media/66e519f8-f37b-4d7b-887f-1e9ccb51f044/1000.webp", alt: "Illustration of a man wrapping a beige and black check shawl around his neck inside an open coat", title: "Wrap it around your neck", text: "Inside an open coat, wrap it once around your neck and let the ends hang down the front." },
+      { src: "/how-to-wear/way-8-scarf-for-anyone-mens-check.webp", alt: "Illustration of a man wearing a beige and black check shawl as a scarf inside an open coat", title: "A scarf for anyone", text: "Button the coat over it or leave it open — the warmth of a scarf, with more coverage." },
+    ],
+  },
 ];
 
 const SIZES: Entry[] = [
@@ -110,10 +179,9 @@ export default async function HowToWearPage() {
         </nav>
 
         <h2 id="ways" className={h2}>Ways to wear it</h2>
-        <h3 className="mt-6 font-sans text-xl font-semibold md:text-2xl">The Classic Drape, step by step</h3>
-        <p className="mt-2 max-w-[700px]">The first way in the list, slowed down. Use the arrows to walk through it, one step at a time.</p>
-        <DrapeSteps steps={DRAPE_STEPS} />
-        <p className="mt-4 text-base">Shown with the same paisley shawl as Way 1 below — the drape works with any full-size shawl.</p>
+        <h3 className="mt-6 font-sans text-xl font-semibold md:text-2xl">Every style, step by step</h3>
+        <p className="mt-2 max-w-[700px]">Pick a style from the list, then use the arrows to walk through it, one step at a time. Each walk-through ends with the finished look — the same picture as its card below.</p>
+        <StyleStepper styles={STYLE_STEPS} />
         <ol className={grid}>
           {WAYS.map((e, i) => (
             <EntryCard key={e.file} e={e} product={bySlug.get(e.slug)} num={i + 1} index={i} />
