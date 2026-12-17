@@ -92,11 +92,9 @@ export default async function HomePage() {
           <li className="flex flex-col items-center gap-1.5 md:flex-row md:justify-center md:gap-2" data-reveal style={delay(0)}>
             <LeafIcon size={20} className="text-zari" /> {t("promiseHandpicked")}
           </li>
-          {settings.freeShippingThreshold > 0 && (
-            <li className="flex flex-col items-center gap-1.5 md:flex-row md:justify-center md:gap-2" data-reveal style={delay(1)}>
-              <TruckIcon size={20} className="text-zari" /> {(settings.freeShippingThreshold < 1 ? t("promiseFreeShippingAll") : t("promiseFreeShipping", { amount: settings.freeShippingThreshold }))}
-            </li>
-          )}
+          <li className="flex flex-col items-center gap-1.5 md:flex-row md:justify-center md:gap-2" data-reveal style={delay(1)}>
+            <TruckIcon size={20} className="text-zari" /> {(settings.freeShippingThreshold < 1 ? t("promiseFreeShippingAll") : t("promiseFreeShipping", { amount: settings.freeShippingThreshold }))}
+          </li>
           <li className="flex flex-col items-center gap-1.5 md:flex-row md:justify-center md:gap-2" data-reveal style={delay(2)}>
             <ReturnIcon size={20} className="text-zari" /> {t("promiseReturns", { days: settings.returnDays })}
           </li>
